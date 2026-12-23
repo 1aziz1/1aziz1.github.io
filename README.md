@@ -12,3 +12,9 @@ Live site: https://1aziz1.github.io
 | [Data checker](data-checker) | CSV quality checks that write PostgreSQL cleaning code | JavaScript, PostgreSQL |
 
 The pages are plain HTML files. To open them locally: `python -m http.server`, then visit http://localhost:8000.
+
+## The shield on the home page
+
+An imagined bronze shield in the style of Carthage, Hannibal Barca's city. `shield/make_textures.py` draws the relief as a height map and derives the metal from it. `shield/shield.js` shows it in 3D with three.js. If a device has no 3D, a still picture takes its place.
+
+Credits: symbols from [game-icons.net](https://game-icons.net) by Delapouite, Lorc and contributors (CC BY 3.0), [three.js](https://threejs.org) (MIT), Punic letters from Noto Sans Phoenician (OFL).

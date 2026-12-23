@@ -49,7 +49,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,t
 </section>
 <section><div class="cols" style="margin-top:0"><div><h2>Ranking today</h2><table id="rank"></table></div>
 <div><h2>How it works</h2><p><b>1. Rate the teams.</b> Every team starts at 1,500 points. After a match the winner takes points from the loser. Beating a stronger side, winning by more goals or playing in a bigger tournament moves more points.</p><p><b>2. Turn the gap into goals.</b> The difference in points before kick-off gives the average number of goals each side should score. Two parameters, learned from past scores, do that.</p><p><b>3. Turn goals into chances.</b> The Poisson formula gives a probability for every score from 0-0 to 10-10. Adding them up gives win, draw and loss.</p></div></div></section>
-<footer><p>Built with Python, pandas, NumPy and SciPy. <a href="https://github.com/1aziz1/1aziz1.github.io/tree/main/football-forecast">Read the code on GitHub</a>.</p><p style="color:var(--soft);font-size:14px">Results: open dataset by Mart Jürisoo. Latest match: <time id="upd"></time>. A learning project, not betting advice.</p></footer>
+<footer><p>Built with Python, pandas, NumPy and SciPy. <a href="https://github.com/1aziz1/1aziz1.github.io/tree/main/football-forecast">Read the code on GitHub</a>. <a href="../">More projects by Mohamed Aziz Jabari</a></p><p style="color:var(--soft);font-size:14px">Results: open dataset by Mart Jürisoo. Latest match: <time id="upd"></time>. A learning project, not betting advice.</p></footer>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),pc=x=>Math.round(x*100)+'%';let D,T={};
