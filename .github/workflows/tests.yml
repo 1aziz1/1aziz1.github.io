@@ -30,3 +30,31 @@ jobs:
         with: {node-version: 22}
       - run: npm ci
       - run: npm test
+  customers:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: customer-call-list}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+  turnover:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: staff-turnover}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm test
+        working-directory: project-deadline
+      - run: npm test
+        working-directory: customer-call-list

@@ -23,7 +23,7 @@ input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1.
 @media(max-width:820px){.task{grid-template-columns:repeat(3,1fr) 44px;border-top:1.5px solid var(--line);padding-block:12px;margin:0}.task .nm{grid-column:1/-1}.task .af{grid-column:1/-1}.task:not(:first-child) label>span{position:static;clip-path:none;width:auto;height:auto}.task .del{grid-column:4;grid-row:2}}
 #err{color:var(--bad);font-weight:600}
 </style></head><body>
-<section class="top"><h1>When will the project really finish?</h1><p><span>Give each task a best, likely and worst time. The page lives your project 5,000 times and shows how often it ends before the deadline.</span></p>
+<section class="top"><h1>When will the project really finish?</h1><p><span>Give each task a best, likely and worst time. The page plays out your project 5,000 times and shows how often it ends before the deadline.</span></p>
 <div class="dates"><label for="start">Start<input type="date" id="start"></label><label for="deadline">Deadline<input type="date" id="deadline"></label></div>
 <div class="ans"><p id="ans" aria-live="polite"></p><div><div class="key"><span><i style="background:#7cc4ff"></i>On time</span><span><i style="background:#ff7f6b"></i>Late</span></div><div class="plot"><svg id="hist" height="220" role="img" aria-label="Finish dates of 5,000 simulated projects"></svg><div class="tip" id="tip" hidden></div></div></div></div></section>
 <section><h2 id="says"></h2><p><span>Adding up the likely times looks reasonable, but tasks run late more easily than early, and one late task delays everything behind it.</span></p><div class="three" id="three"></div>
