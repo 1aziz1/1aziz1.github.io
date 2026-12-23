@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff turnover study</title>
+<meta name="description" content="What goes with people leaving a company, shown by group with honest margins of error, and a calculator for what turnover costs.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12141c);--ink:light-dark(#171b33,#eef0f8);--soft:light-dark(#565c78,#aab0c8);--line:light-dark(#dee1ec,#2c3144);--a:light-dark(#0b4fa8,#5b9bf0);--b:light-dark(#d8321f,#f0604d)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+section,footer{padding:clamp(28px,4.5vw,60px) max(5vw,16px)}section>*,footer>*{max-width:1120px;margin-inline:auto}
+h1,h2{line-height:1.08;font-weight:800;text-wrap:balance}h1{font-size:clamp(32px,5.4vw,52px);margin-block:0 10px}h2{font-size:clamp(25px,3.4vw,34px);margin-block:0 8px}h3{margin:0 0 6px;font-size:19px}p{margin:0 0 14px}p>span{display:block;max-width:66ch}a{color:inherit;text-underline-offset:3px}:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.top{background:#bfe3ff;color:#171b33;--a:#0b4fa8;--b:#d8321f;--soft:#3d4562}
+.key{display:flex;gap:6px 22px;flex-wrap:wrap;font-weight:500;font-size:15px;margin-block:18px 8px}.key i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.gap>div{display:grid;grid-template-columns:210px 1fr;gap:14px;align-items:center;min-height:42px;font-weight:500}.gap .t{position:relative;height:30px}.gap .t::before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:#171b3326}.gap u{position:absolute;top:12px;height:6px;background:#171b3345}.gap b{position:absolute;top:5px;width:20px;height:20px;border-radius:50%;margin-left:-10px;border:2px solid #bfe3ff}.gap em{position:absolute;top:4px;font-style:normal;font-size:14px;font-weight:600;white-space:nowrap}
+@media(max-width:640px){.gap>div{grid-template-columns:1fr;gap:0;margin-bottom:6px}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px 20px}button,input{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:22px;min-height:44px;padding:8px 16px}button{cursor:pointer}button[aria-pressed=true]{background:var(--a);border-color:var(--a);color:light-dark(#fff,#0d1424);font-weight:600}
+.bars{display:grid;gap:12px}.bars div{display:grid;grid-template-columns:210px 1fr;gap:14px;align-items:center}.bars small{color:var(--soft);display:block;font-size:14px;line-height:1.2}.bars i{position:relative;display:block;height:24px;font-style:normal}.bars i::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--r);background:var(--a);border-radius:0 4px 4px 0}.bars u{position:absolute;top:11px;height:2px;left:var(--l);width:var(--w);background:var(--ink)}.bars u::before,.bars u::after{content:"";position:absolute;top:-5px;height:12px;width:2px;background:var(--ink)}.bars u::after{right:0}.bars b{position:absolute;left:calc(var(--l) + var(--w) + 10px);top:0;line-height:24px}
+@media(max-width:640px){.bars div{grid-template-columns:1fr;gap:3px}}
+.cost{background:light-dark(#fff0ec,#241a1c)}.calc{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,5vw,64px);margin-top:18px}.calc label{display:grid;grid-template-columns:1fr 130px;gap:12px;align-items:center;margin-bottom:10px}.calc input{border-radius:7px;width:100%;text-align:right}.sum b{display:block;font-size:clamp(38px,6.5vw,66px);line-height:1;font-weight:800;margin-bottom:6px}.sum p+b{font-size:clamp(28px,4.5vw,44px);margin-top:22px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,5vw,64px)}@media(max-width:720px){.calc,.cols{grid-template-columns:1fr}}
+</style></head><body>
+<section class="top"><h1>People who work overtime left three times as often</h1><p><span>30.5% of staff who work overtime left, against 10.4% of the others. The gap appears in 7 of the 8 jobs that are large enough to compare.</span></p>
+<div class="key"><span><i style="background:#0b4fa8"></i>No overtime</span><span><i style="background:#d8321f"></i>Works overtime</span></div><div class="gap" id="gap"></div>
+<p style="font-size:15px;margin-top:14px"><span>Practice data: 1,470 invented employees, published by IBM for training. The method is real, the company is not.</span></p></section>
+<section><h2>Is it only because of the job?</h2><p><span>Some jobs have more overtime and also more departures, which could fool us. So the study compares people with the same job at the same level, then averages the results. The gap stays the same: <b id="fair"></b>.</span></p>
+<h2 style="margin-top:40px">What else goes with leaving?</h2><div class="tabs" id="tabs"></div><div class="bars" id="bars"></div><p style="margin-top:16px;color:var(--soft);font-size:15px"><span>Bars show the share who left. The black line shows where the true value probably is (95% interval): the smaller the group, the longer the line. If two lines overlap a lot, do not trust the difference.</span></p></section>
+<section class="cost"><h2>What does turnover cost you?</h2><p><span>Put in your own numbers. The replacement cost covers hiring, training and lost work while the new person learns.</span></p>
+<div class="calc"><div id="form"></div><div class="sum" aria-live="polite" id="sum"></div></div></section>
+<section><div class="cols"><div><h2>What this study does not do</h2><p>It never scores one person. Saying "this employee will leave" can cost someone a promotion on a guess, so only groups of 20 or more are shown.</p><p>It leaves out age, gender and marital status on purpose. Acting on them would be unfair and is illegal in many countries.</p></div><div><h2>What to do with it</h2><p>The data shows that overtime and leaving go together. It cannot prove that overtime is the cause.</p><p>A sensible next step is a trial: reduce overtime in two teams for six months, keep two similar teams as they are, and compare.</p></div></div></section>
+<footer><p>Built with Python and pandas, with automatic tests. <a href="https://github.com/1aziz1/1aziz1.github.io/tree/main/staff-turnover">Read the code on GitHub</a>.</p></footer>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),p1=x=>(x*100).toFixed(1)+'%',p0=x=>Math.round(x*100)+'%',nf=n=>Math.round(n).toLocaleString('en-US');
+fetch('data.json').then(r=>r.json()).then(d=>{
+  $('gap').innerHTML=d.by_job.map(j=>{const X=v=>`calc(10px + (100% - 58px)*${v/.7})`,a=Math.min(j.yes,j.no),b=Math.max(j.yes,j.no);return`<div>${esc(j.job)}<span class="t" role="img" aria-label="No overtime ${p0(j.no)}, works overtime ${p0(j.yes)}"><u style="left:${X(a)};width:calc((100% - 58px)*${(b-a)/.7})"></u><b style="left:${X(j.no)};background:#0b4fa8"></b><b style="left:${X(j.yes)};background:#d8321f"></b><em style="left:calc(${X(b)} + 16px)">${p0(j.yes)}</em></span></div>`}).join('');
+  $('fair').textContent=`${p1(d.fair.yes)} against ${p1(d.fair.no)}`;
+  const names=Object.keys(d.factors);let on='Years in the company';
+  const draw=()=>{const L=d.factors[on],m=Math.max(...L.map(r=>r.high))*1.18;$('tabs').innerHTML=names.map(n=>`<button aria-pressed="${n===on}">${esc(n)}</button>`).join('');
+    $('bars').innerHTML=L.map(r=>`<div><span>${esc(r.name)}<small>${nf(r.n)} people</small></span><i style="--r:${r.rate/m*100}%;--l:${r.low/m*100}%;--w:${(r.high-r.low)/m*100}%"><u></u><b>${p0(r.rate)}</b></i></div>`).join('')};
+  $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){on=b.textContent;draw();[...$('tabs').children].find(x=>x.textContent===on).focus()}};draw()});
+const F=[['n','Employees',120],['pay','Average yearly cost per employee',30000],['rate','People who leave each year (%)',18],['rep','Cost to replace one person (% of yearly cost)',50],['goal','Your target (% who leave)',13]];
+$('form').innerHTML=F.map(([k,l,v])=>`<label for="${k}">${l}<input id="${k}" type="number" inputmode="decimal" min="0" value="${v}"></label>`).join('')+'<p style="color:var(--soft);font-size:15px">Any currency. The starting numbers are only an example. Replace the 50% with your own figure if you know it.</p>';
+const calc=()=>{const v=Object.fromEntries(F.map(([k])=>[k,Math.max(0,+$(k).value||0)])),one=v.pay*v.rep/100,now=v.n*v.rate/100*one,then=v.n*Math.min(v.goal,v.rate)/100*one;$('sum').innerHTML=`<b>${nf(now)}</b><p>a year is what turnover costs now: about ${(v.n*v.rate/100).toFixed(1)} departures at ${nf(one)} each.</p><b>${nf(now-then)}</b><p>a year is what you save by going from ${v.rate}% to ${Math.min(v.goal,v.rate)}%.</p>`};
+$('form').oninput=calc;calc();
+}
+</script></body></html>

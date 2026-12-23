@@ -1,0 +1,21 @@
+customer,day,amount,expected
+1,2026-01-01,10,On schedule
+1,2026-02-01,10,On schedule
+1,2026-03-01,10,On schedule
+1,2026-05-20,10,On schedule
+2,2026-01-01,10,Late
+2,2026-01-31,10,Late
+2,2026-03-02,10,Late
+3,2026-01-01,10,Gone quiet
+3,2026-01-11,10,Gone quiet
+3,2026-01-21,10,Gone quiet
+4,2026-05-01,10,New
+5,2026-01-01,10,Tried once or twice
+5,2026-01-02,10,Tried once or twice
+6,2026-05-28,10,New
+6,2026-05-28,15,New
+7,2026-05-26,10,On schedule
+7,2026-05-27,10,On schedule
+7,2026-05-28,10,On schedule
+8,2026-05-28,10,New
+8,2026-07-01,99,New
