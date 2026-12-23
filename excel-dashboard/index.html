@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Excel sales dashboard</title>
+<meta name="description" content="An Excel dashboard for shop sales. Filter by country, category, product or customer, add new sales, and every chart follows.">
+<meta property="og:title" content="Excel sales dashboard"><meta property="og:image" content="https://1aziz1.github.io/excel-dashboard/share.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#16302f;--teal:#1f6f78;--deep:#123f45;--cell:#ffe9a3;--soft:#48605f}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Sora,system-ui,sans-serif;overflow-x:clip}
+section,footer{padding:clamp(30px,5vw,68px) max(5vw,16px)}section>*,footer>*{max-width:1120px;margin-inline:auto}
+h1,h2{line-height:1.12;font-weight:700;text-wrap:balance;letter-spacing:-.02em}h1{font-size:clamp(32px,5.2vw,54px);margin-block:0 14px;}h1>span{display:block;max-width:19ch}h2{font-size:clamp(24px,3.2vw,33px);margin-block:0 10px}p{margin-block:0 14px}p>span{display:block;max-width:62ch}a{color:inherit;text-underline-offset:4px}:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+.top{background:var(--cell)}.do{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:22px}.get{display:inline-flex;align-items:center;min-height:52px;padding:10px 24px;background:var(--deep);color:#fff;font-weight:600;text-decoration:none;border-radius:4px}.get:hover{background:var(--teal)}
+.try{background:#e3eff0}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-block:16px 18px}button{font:inherit;color:var(--ink);background:#fff;border:1.5px solid #9dbdc0;border-radius:4px;min-height:46px;padding:8px 16px;cursor:pointer}button:hover{border-color:var(--teal)}button[aria-pressed=true]{background:var(--cell);border-color:#b08d1c;font-weight:600}
+.pic{display:block;background:#fff;border:1px solid #bfd4d6}.pic img{display:block;width:100%;height:auto}.say{font-weight:600;margin-block:16px 6px}.small{font-size:15px;color:var(--soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,68px)}ol{margin:0;padding-left:1.3em}li{margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-size:16px}td{padding:8px 0;border-bottom:1px solid #c9d8d9}td:last-child{text-align:right;font-variant-numeric:tabular-nums}tr:last-child td{font-weight:600;border-bottom:0}
+footer{background:var(--deep);color:#eaf3f3;font-size:15px}footer p{max-width:1120px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+</style></head><body>
+<section class="top"><h1><span>Change a yellow cell and the whole report follows</span></h1><p><span>An Excel dashboard for a shop's sales. Pick a country, a category, a product or a customer, and every number and chart shows only that. It uses formulas only, no macros.</span></p>
+<div class="do"><a class="get" href="Sales_Dashboard_Sample.xlsx" download>Download the Excel file</a><!--viewer--></div></section>
+<section class="try"><h2>See what the filters do</h2><div class="tabs" id="tabs" role="group" aria-label="Choose a filter example"><button type="button" aria-pressed="true">All sales</button><button type="button" aria-pressed="false">Umbrellas in France</button><button type="button" aria-pressed="false">Lunch and picnic</button></div>
+<a class="pic" id="pic" href="all.webp"><img id="img" src="all.webp" width="1485" height="1280" alt="Dashboard with all sales: £385,046 from 816 orders and 181 customers. Kitchen and baking is the biggest category."></a><p class="say" id="say" aria-live="polite">£385,046 from 181 customers. The 10 biggest bring a third of it.</p><p class="small">Tap the picture to see it full size.</p></section>
+<section><div class="two"><div><h2>Adding new sales</h2><ol><li>Paste the new rows under the last sale. The grey columns fill themselves.</li><li>If a product or customer is new, add its name to its list.</li><li>If you forget, a red line on the dashboard says which list to update.</li></ol></div>
+<div><h2>What was cleaned first</h2><table><tr><td>Lines in the original file</td><td>18,052</td></tr><tr><td>Postage, fees and samples</td><td>691</td></tr><tr><td>Cancellation lines</td><td>601</td></tr><tr><td>Sales cancelled in full later</td><td>161</td></tr><tr><td>No customer number</td><td>66</td></tr><tr><td>Repeated lines</td><td>31</td></tr><tr><td>No quantity or no price</td><td>1</td></tr><tr><td>Lines used</td><td>16,501</td></tr></table></div></div></section>
+<section style="padding-top:0"><h2>Good to know</h2><p><span>The original file has no categories. I sorted 2,008 products by the words in their names, so a few could sit elsewhere. You can change them on the Products sheet.</span></p><p><span>The totals were checked against a separate calculation in Python, with six different filter settings.</span></p><p class="small"><span>Data: real sales of a UK online gift shop to Germany and France, December 2010 to December 2011. Online Retail, by Daqing Chen, <a href="https://archive.ics.uci.edu/dataset/352/online+retail">UCI Machine Learning Repository</a> (CC BY 4.0).</span></p></section>
+<footer><p>Built with Excel formulas and Python. <a href="https://github.com/1aziz1/1aziz1.github.io/tree/main/excel-dashboard">Read the code on GitHub</a>. <a href="../">More projects by Mohamed Aziz Jabari</a></p></footer>
+<script>
+{const V=[['all.webp','£385,046 from 181 customers. The 10 biggest bring a third of it.','Dashboard with all sales: £385,046 from 816 orders and 181 customers. Kitchen and baking is the biggest category.'],
+['umbrellas-france.webp','£3,666 of umbrellas from 23 customers in France. January was the best month.','Dashboard filtered on the word umbrella and France: £3,666 from 50 orders and 23 customers.'],
+['lunch-picnic.webp','£31,928 of lunch and picnic products from 122 customers.','Dashboard filtered on lunch and picnic products: £31,928 from 400 orders and 122 customers.']];
+const $=i=>document.getElementById(i),B=[...$('tabs').children];B.forEach((b,i)=>b.onclick=()=>{B.forEach(x=>x.setAttribute('aria-pressed',x===b));$('img').src=$('pic').href=V[i][0];$('say').textContent=V[i][1];$('img').alt=V[i][2]})}
+</script></body></html>

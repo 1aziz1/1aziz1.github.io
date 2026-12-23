@@ -6,6 +6,7 @@ Live site: https://1aziz1.github.io
 |---|---|---|
 | [Project deadline simulator](project-deadline) | The real chance of finishing on time, and the task to protect first | JavaScript, Monte Carlo |
 | [Customer call list](customer-call-list) | Overdue regular customers in 541,909 real sales lines | SQL, DuckDB, Python, JavaScript |
+| [Excel sales dashboard](excel-dashboard) | Four filter cells that drive every chart, on 16,501 real sales | Excel, Python |
 | [Staff turnover study](staff-turnover) | What goes with people leaving, compared fairly, and what it costs | Python, pandas |
 | [Marketplace warehouse](marketplace-warehouse) | Star schema, data tests, dashboard on 99,441 real orders | SQL, dbt, DuckDB, Python |
 | [Football forecast](football-forecast) | Ratings, probability model, honest back-test on 8,808 matches | Python, pandas, SciPy, pytest |
