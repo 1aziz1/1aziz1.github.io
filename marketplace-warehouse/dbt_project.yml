@@ -1,0 +1,16 @@
+name: marketplace
+version: "1.0.0"
+profile: marketplace
+model-paths: ["models"]
+test-paths: ["tests"]
+vars:
+  raw_path: "data/raw"
+  # The extract is only complete between these months. Outside them there are a
+  # handful of stray orders, which would look like a crash on a trend chart.
+  first_full_month: "2017-01-01"
+  last_full_month: "2018-08-01"
+models:
+  marketplace:
+    staging: {+materialized: view}
+    marts: {+materialized: table}
+    reports: {+materialized: table}

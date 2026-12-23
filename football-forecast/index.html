@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Football forecast</title>
+<meta name="claude:search" content="An interactive forecast for men's international football. Choose two national teams and a venue to see the chance of a win, a draw or a loss, the most likely scores and both ratings since 2000. It also shows how the model did on matches it never learned from. Drawn on a green pitch; an Elo rating and match simulator.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101612);--ink:light-dark(#11241a,#eaf3ed);--soft:light-dark(#53665b,#a5b5ab);--line:light-dark(#dbe4de,#2b362f);--a:light-dark(#0b4fa8,#5b9bf0);--b:light-dark(#d8321f,#f0604d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+section,footer{padding:clamp(32px,5vw,64px) max(5vw,16px)}section>*,footer>*{max-width:1160px;margin-inline:auto}
+h1,h2{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance}h1{font-size:clamp(36px,6vw,52px);margin-block:0 10px}h2{font-size:clamp(28px,4vw,38px);margin-block:0 10px}h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 14px}p>span,.cols p{display:block;max-width:66ch}a{color:inherit;text-underline-offset:3px}:focus-visible{outline:3px solid #ffd21f;outline-offset:2px}
+</style></head><body>
+<style>
+.field{background:repeating-linear-gradient(90deg,#0b6b3a 0 12.5%,#0a6236 12.5% 25%);color:#fff}
+.set{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-block:18px}label{display:grid;gap:4px;font-weight:600;font-size:15px}
+select{font:600 17px Barlow,sans-serif;min-height:48px;width:100%;padding:8px 12px;border:0;border-radius:6px;background:#fff;color:#11241a}
+.pitch{position:relative;border:3px solid #ffffffd9;aspect-ratio:2.5;max-height:390px;width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;text-align:center}
+.pitch::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:3px solid #ffffff40}.pitch::after{content:"";position:absolute;left:50%;top:50%;height:62%;aspect-ratio:1;border:3px solid #ffffff40;border-radius:50%;transform:translate(-50%,-50%)}
+.box{position:absolute;top:24%;bottom:24%;width:9%;border:3px solid #ffffff40}.box.l{left:-3px}.box.r{right:-3px}
+.pitch>p{margin:0;position:relative;z-index:1;font-weight:600;padding:4px;line-height:1.2}.pitch b{display:block;font:700 clamp(38px,8vw,84px)/1 'Barlow Condensed',sans-serif}
+.split{display:flex;gap:3px;height:20px;margin-top:14px}.split i{border-radius:3px;background:#fff}.split i:nth-child(2){background:#ffffff80}.split i:nth-child(3){background:#ffd21f}
+.scores{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-weight:500}
+@media(max-width:640px){.set{grid-template-columns:1fr 1fr}.set label:last-child{grid-column:1/-1}.pitch{aspect-ratio:1.5}}
+</style>
+<section class="field">
+<h1>Who wins? Pick two national teams</h1>
+<p><span>Chances for 90 or 120 minutes of play, learned from 50,093 international matches since 1872.</span></p>
+<div class="set"><label for="ta">Team 1<select id="ta"></select></label><label for="tb">Team 2<select id="tb"></select></label><label for="venue">Venue<select id="venue"><option value="0">Neutral ground<option value="1">Team 1 at home<option value="-1">Team 2 at home</select></label></div>
+<div class="pitch" id="pitch" aria-live="polite"></div><div class="split" id="split" aria-hidden="true"></div><div class="scores" id="scores"></div>
+</section>
+<style>
+.plot{position:relative}svg{display:block;width:100%;height:300px}svg text{fill:var(--soft);font:14px Barlow,sans-serif}.key{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:8px;font-weight:500}.key i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;font-size:14px;white-space:nowrap}
+</style>
+<section><h2 id="htitle">Ratings since 2000</h2><p><span id="hnote"></span></p><div class="key" id="key"></div><div class="plot"><svg id="hist" role="img" aria-labelledby="htitle"></svg><div class="tip" id="tip" hidden></div></div></section>
+<style>
+.proof{background:light-dark(#e9f4ed,#18221c)}.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px);margin-top:22px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.nums b{display:block;font:700 clamp(30px,5vw,46px)/1.1 'Barlow Condensed',sans-serif}.nums span{font-size:14px;color:var(--soft);display:block;line-height:1.35}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);font-size:15px}td:last-child,th:last-child{text-align:right}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+</style>
+<section class="proof">
+<h2>Can you trust the percentages?</h2>
+<p><span>The model learned from matches up to 2017. It was then tested on every match since 2018, always using only what was known before kick-off.</span></p>
+<div class="cols"><div><h3>What it said against what happened</h3><svg id="cal" role="img" aria-label="Calibration chart. Forecast chances and real results are close at every level."></svg><p style="font-size:14px;color:var(--soft)">Each dot is a group of forecasts. On the line means the promise was kept.</p></div>
+<div><div class="nums" id="nums"></div><h3 style="margin-top:26px">Where it is weak</h3><p>It only knows results. Injuries, squad choices and tired legs are invisible to it. It also never names a draw as the most likely result, even though 23% of the test matches ended level. That is a known limit of this kind of model, so read the draw percentage and not only the favourite.</p></div></div>
+</section>
+<section><div class="cols" style="margin-top:0"><div><h2>Ranking today</h2><table id="rank"></table></div>
+<div><h2>How it works</h2><p><b>1. Rate the teams.</b> Every team starts at 1,500 points. After a match the winner takes points from the loser. Beating a stronger side, winning by more goals or playing in a bigger tournament moves more points.</p><p><b>2. Turn the gap into goals.</b> The difference in points before kick-off gives the average number of goals each side should score. Two parameters, learned from past scores, do that.</p><p><b>3. Turn goals into chances.</b> The Poisson formula gives a probability for every score from 0-0 to 10-10. Adding them up gives win, draw and loss.</p></div></div></section>
+<footer><p>Built with Python, pandas, NumPy and SciPy. <a href="https://github.com/1aziz1/1aziz1.github.io/tree/main/football-forecast">Read the code on GitHub</a>.</p><p style="color:var(--soft);font-size:14px">Results: open dataset by Mart Jürisoo. Latest match: <time id="upd"></time>. A learning project, not betting advice.</p></footer>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),pc=x=>Math.round(x*100)+'%';let D,T={};
+// Same formulas as model.py
+const HOME=70,MAX=10,pois=l=>{let p=Math.exp(-l),o=[p];for(let k=1;k<=MAX;k++)o.push(p*=l/k);return o};
+function forecast(gap){const [b,s]=D.params,h=pois(Math.exp(b+s*gap/400)),a=pois(Math.exp(b-s*gap/400)),cells=[];let sum=0,r=[0,0,0];
+  h.forEach((p,i)=>a.forEach((q,j)=>{sum+=p*q;cells.push([i,j,p*q])}));cells.forEach(c=>{c[2]/=sum;r[c[0]>c[1]?0:c[0]===c[1]?1:2]+=c[2]});return{r,top:cells.sort((x,y)=>y[2]-x[2]).slice(0,3)}}
+window.forecastForTest=forecast;
+function hist(){const A=T[$('ta').value],B=T[$('tb').value],same=A===B,sets=same?[[A,'a']]:[[A,'a'],[B,'b']],W=$('hist').clientWidth,H=300,L=48,R=12,Bm=26,Tp=12;
+  const vals=sets.flatMap(s=>s[0].history).filter(v=>v!=null),lo=Math.floor(Math.min(...vals)/100)*100,hi=Math.ceil(Math.max(...vals)/100)*100||lo+100,n=D.years.length,x=i=>L+(W-L-R)*i/(n-1),y=v=>H-Bm-(H-Bm-Tp)*(v-lo)/((hi-lo)||1);let s='';
+  const st=hi-lo>500?200:100;for(let t=lo;t<=hi;t+=st)s+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${y(t)+5}" text-anchor="end">${t.toLocaleString('en-US')}</text>`;
+  D.years.forEach((yr,i)=>{if(yr%5===0)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i?'middle':'start'}">${yr}</text>`});
+  sets.forEach(([t,c])=>{const p=t.history.map((v,i)=>v==null?null:[x(i),y(v)]).filter(Boolean),e=p.at(-1);s+=`<polyline points="${p.join(' ')}" fill="none" stroke="var(--${c})" stroke-width="2" stroke-linejoin="round"/><circle cx="${e[0]}" cy="${e[1]}" r="5" fill="var(--${c})" stroke="var(--bg)" stroke-width="2"/>`});
+  $('hist').innerHTML=s;$('key').innerHTML=sets.map(([t,c])=>`<span><i style="background:var(--${c})"></i>${esc(t.name)}, ${t.rating.toLocaleString('en-US')} today</span>`).join('');
+  $('hist').onpointermove=e=>{const i=Math.round((e.clientX-$('hist').getBoundingClientRect().left-L)/(W-L-R)*(n-1));if(i<0||i>=n){$('tip').hidden=true;return}$('tip').hidden=false;$('tip').textContent=`${D.years[i]}: `+sets.map(([t])=>`${t.name} ${t.history[i]??'no matches'}`).join(', ');$('tip').style.left=Math.max(0,Math.min(W-$('tip').offsetWidth,x(i)-$('tip').offsetWidth/2))+'px'};$('hist').onpointerleave=()=>$('tip').hidden=true;
+  const pk=A.history.reduce((m,v,i)=>v>m[0]?[v,D.years[i]]:m,[0,0]);$('hnote').textContent=`Rating at the end of each year. ${A.name}: best year-end since 2000 was ${pk[0].toLocaleString('en-US')} in ${pk[1]}, and it is number ${D.teams.indexOf(A)+1} of ${D.teams.length} today.`}
+function cal(){const W=$('cal').clientWidth,H=300,L=44,B=40,S=v=>L+(W-L-22)*v,Y=v=>H-B-(H-B-10)*v;let s='';for(const t of[0,.25,.5,.75,1])s+=`<line x1="${L}" x2="${W-22}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(t)+5}" text-anchor="end">${t*100}%</text><text x="${S(t)}" y="${H-B+18}" text-anchor="middle">${t*100}%</text>`;
+  s+=`<text x="${S(.5)}" y="${H-3}" text-anchor="middle">Forecast chance</text><line x1="${S(0)}" y1="${Y(0)}" x2="${S(1)}" y2="${Y(1)}" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="6 4"/>`+D.report.calibration.map(c=>`<circle cx="${S(c.said)}" cy="${Y(c.happened)}" r="6" fill="var(--a)" stroke="light-dark(#e9f4ed,#18221c)" stroke-width="2"><title>Said ${pc(c.said)}, happened ${pc(c.happened)} (${c.n.toLocaleString('en-US')} forecasts)</title></circle>`).join('');$('cal').innerHTML=s}
+function go(){if(!D)return;const A=T[$('ta').value],B=T[$('tb').value],f=forecast(A.rating-B.rating+HOME*$('venue').value);
+  $('pitch').innerHTML=`<span class="box l"></span><span class="box r"></span><p><b>${pc(f.r[0])}</b>${esc(A.name)} win</p><p><b>${pc(f.r[1])}</b>draw</p><p><b>${pc(f.r[2])}</b>${esc(B.name)} win</p>`;
+  $('split').innerHTML=f.r.map(v=>`<i style="flex:${v} 0 0"></i>`).join('');$('scores').innerHTML='<span>Most likely scores:</span>'+f.top.map(c=>`<span><b>${c[0]}-${c[1]}</b> (${pc(c[2])})</span>`).join('');hist()}
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;d.teams.forEach(t=>T[t.name]=t);const o=[...d.teams].sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<option>${esc(t.name)}`).join('');$('ta').innerHTML=$('tb').innerHTML=o;$('ta').value='Tunisia';$('tb').value='Morocco';for(const i of['ta','tb','venue'])$(i).onchange=go;
+  const r=d.report;$('nums').innerHTML=[[r.matches.toLocaleString('en-US'),'test matches it never learned from'],[pc(r.accuracy),'of results named correctly (win, draw or loss)'],[pc(r.home_always),'if you always say "home win"']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  const tn=d.teams.findIndex(t=>t.name==='Tunisia'),row=i=>`<tr><td>${i+1}<td>${esc(d.teams[i].name)}<td>${d.teams[i].rating.toLocaleString('en-US')}`;$('rank').innerHTML='<tr><th>Place<th>Team<th>Rating'+[...Array(10).keys()].map(row).join('')+(tn>9?row(tn):'');
+  $('upd').textContent=new Date(d.updated+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});go();cal()}).catch(()=>$('pitch').textContent='The data file could not be loaded. Serve this folder with a web server and reload.');
+const ro=new ResizeObserver(()=>{if(D){hist();cal()}});ro.observe($('hist'));
+}
+</script></body></html>

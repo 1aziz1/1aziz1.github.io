@@ -1,0 +1,17 @@
+version: 2
+sources:
+  - name: raw
+    description: Olist CSV extracts, read in place by DuckDB.
+    meta:
+      external_location: "read_csv('{{ var(\"raw_path\") }}/olist_{name}_dataset.csv', header=true, quote='\"', escape='\"')"
+    tables:
+      - name: orders
+      - name: order_items
+      - name: order_payments
+      - name: order_reviews
+      - name: customers
+      - name: products
+      - name: sellers
+      - name: category_translation
+        meta:
+          external_location: "read_csv('{{ var(\"raw_path\") }}/product_category_name_translation.csv', header=true)"

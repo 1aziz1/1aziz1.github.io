@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketplace warehouse</title>
+<meta name="claude:search" content="A data warehouse portfolio project with a live dashboard. It shows how late delivery affects customer reviews across about 98,000 real orders from a Brazilian marketplace, with a filter by state, a monthly chart, and an explanation of the star schema and data tests. Yellow, blue and red, like a postal service.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14161c);--ink:light-dark(#10203f,#eef1f7);--soft:light-dark(#51607c,#a9b3c6);--line:light-dark(#dfe4ec,#2e3340);--blue:light-dark(#0b4fa8,#5b9bf0);--red:light-dark(#d8321f,#f0604d);--sun:#ffd21f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+section,footer{padding:clamp(32px,5vw,64px) max(5vw,16px)}section>*,footer>*{max-width:1160px;margin-inline:auto}
+h1,h2{line-height:1.08;font-weight:800;text-wrap:balance}h1{font-size:clamp(32px,5.4vw,52px);margin-block:0 14px}h2{font-size:clamp(25px,3.4vw,34px);margin-block:0 10px}h3{font-size:18px;margin:0 0 4px}
+p{max-width:68ch;margin:0 0 14px}section>p{margin-inline:auto;max-width:1160px}section>p>span{display:block;max-width:68ch}
+a{color:inherit;text-underline-offset:3px}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--sun);color:#10203f;padding-bottom:clamp(36px,5vw,68px)}
+.late{display:grid;gap:12px;margin-top:28px}.late div{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:center;font-weight:600}
+.late i{display:flex;align-items:center;gap:10px;font-style:normal;font-weight:800;font-size:20px}.late b{display:block;height:24px;border-radius:0 4px 4px 0;background:#0b4fa8;flex:none}.late .bad b{background:#d8321f}
+.cap{font-size:14px;margin-top:18px}
+@media(max-width:600px){.late div{grid-template-columns:1fr;gap:2px}}
+</style>
+<section class="top">
+<h1>After a week of delay, 8 in 10 reviews are bad</h1>
+<p><span>A data warehouse built from 99,441 real orders of a Brazilian marketplace. It answers one business question: what does a late parcel cost in customer trust?</span></p>
+<div class="late" id="late" role="img" aria-label="Share of 1 and 2 star reviews by delay. Early 9%, on the promised day 12%, 1 to 3 days late 32%, 4 to 7 days late 68%, 8 or more days late 79%."></div>
+<p class="cap">Share of reviews with 1 or 2 stars, by delivery day against the date promised to the customer. Delay goes with bad reviews; this data alone does not prove it is the only cause.</p>
+</section>
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px auto}label{font-weight:600;font-size:14px;display:grid;gap:4px}
+select,button{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px}button{cursor:pointer}button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0d1424);font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-block:8px 22px}.kpi b{display:block;font-size:clamp(24px,3.6vw,38px);line-height:1.15;font-weight:800}.kpi span{color:var(--soft);font-size:14px}
+.plot{position:relative}svg{display:block;width:100%;height:300px}svg text{fill:var(--soft);font:13px Archivo,sans-serif}.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;font-size:14px;white-space:nowrap}
+@media(max-width:640px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:7px 10px 7px 0;border-bottom:1px solid var(--line);text-align:right;font-size:14px}td:first-child,th:first-child{text-align:left}details{margin-top:16px}summary{cursor:pointer;min-height:44px;padding-block:10px;font-weight:600}
+</style>
+<section>
+<h2>Explore the orders</h2>
+<div class="pick"><label for="state">Delivery state<select id="state"></select></label><div class="tabs" id="tabs"></div></div>
+<div class="kpi" id="kpi"></div>
+<h3 id="ctitle"></h3><div class="plot"><svg id="chart" role="img" aria-labelledby="ctitle"></svg><div class="tip" id="tip" hidden></div></div>
+<details><summary>See the monthly numbers as a table</summary><div style="overflow-x:auto"><table id="tbl"></table></div></details>
+</section>
+<style>
+.how{background:light-dark(#eaf1fb,#1b2130)}
+.flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-block:22px}.flow li{border-top:5px solid var(--blue);padding-top:12px}.flow b{display:block;font-size:28px;line-height:1.2}.flow p{font-size:15px;margin:4px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);margin-top:30px}
+.join div{margin-bottom:12px;font-size:15px}.join b{display:flex;align-items:center;height:36px;padding-left:12px;color:#fff;background:#0b4fa8;border-radius:0 4px 4px 0;font-size:17px}.join .x b{background:#d8321f}
+@media(max-width:760px){.flow{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+</style>
+<section class="how">
+<h2>How it is built</h2>
+<ol class="flow">
+<li><b>8 files</b><p>Raw CSV extracts, read in place by DuckDB and never edited.</p></li>
+<li><b>7 cleaned views</b><p>Staging: names, types, one review per order, payments added up.</p></li>
+<li><b>6 star tables</b><p>Two fact tables (orders, order lines) and four dimensions (customer, product, seller, date).</p></li>
+<li><b>3 reports</b><p>Small tables of sums and counts that feed this page.</p></li>
+</ol>
+<div class="two">
+<div class="join"><h3>The trap this design avoids</h3><p>An order can have several payments and several reviews. Join those raw tables to the order lines and each line repeats, so revenue grows by R$682,056 that never existed.</p>
+<div class="x"><b style="width:100%">R$14,273,700</b>Direct join of the raw tables</div><div><b style="width:95.2%">R$13,591,644</b>This warehouse, equal to the source file</div></div>
+<div><h3>24 automatic tests</h3><p>22 pass on every build. They check that keys are unique, that every fact finds its dimension, that no order is lost, and that revenue equals the source to the cent.</p><p>Two are warnings about the source itself, reported and not hidden: 323 orders where the payment differs from the basket, and 23 parcels recorded as delivered before they were shipped.</p></div>
+</div>
+</section>
+<footer><p>Built with SQL, dbt, DuckDB and Python. <a href="https://github.com/1aziz1/1aziz1.github.io/tree/main/marketplace-warehouse">Read the code on GitHub</a>.</p><p style="color:var(--soft);font-size:14px">Data: public sample published by Olist, orders from January 2017 to August 2018 in the dashboard. Cancelled and unavailable orders are left out of the dashboard.</p></footer>
+<script>
+{
+const $=i=>document.getElementById(i),fmt=n=>Math.round(n).toLocaleString('en-US'),pct=x=>(x*100).toFixed(1)+'%',esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const short=n=>n>=1e6?+(n/1e6).toFixed(1)+'M':n>=1e4?+(n/1e3).toFixed(0)+'K':fmt(n);
+const M={orders:['Orders',a=>a.o,fmt,short],revenue:['Revenue',a=>a.r,n=>'R$'+fmt(n),n=>'R$'+short(n)],late:['Late deliveries',a=>a.d?a.l/a.d:0,pct,x=>+(x*100).toFixed(1)+'%'],review:['Average review',a=>a.n?a.p/a.n:0,x=>x.toFixed(2)+' / 5',x=>+x.toFixed(1)]};
+let D,metric='late',series=[];
+const add=rows=>rows.reduce((t,x)=>{for(const k of'ordlnp')t[k]=(t[k]||0)+x[k];t.dd=(t.dd||0)+x.dd;return t},{});
+const month=m=>new Date(m+'-15').toLocaleDateString('en-US',{month:'short',year:'numeric'});
+function draw(){
+  if(!D)return;const st=$('state').value,rows=D.months.filter(x=>!st||x.s===st),by={};rows.forEach(x=>(by[x.m]||=[]).push(x));
+  series=Object.keys(by).sort().map(m=>({m,...add(by[m])}));const all=add(rows);
+  $('kpi').innerHTML=Object.values(M).map(([n,f,s])=>`<div><b>${n==='Revenue'?'R$'+(f(all)/1e6).toFixed(2)+'M':s(f(all))}</b><span>${n}</span></div>`).join('');
+  const [name,f,full,sm]=M[metric];$('ctitle').textContent=`${name} by month, ${st||'all states'}`;
+  $('tbl').innerHTML='<tr><th>Month'+Object.values(M).map(x=>'<th>'+x[0]).join('')+series.map(a=>`<tr><td>${month(a.m)}`+Object.values(M).map(x=>'<td>'+x[2](x[1](a))).join('')).join('');
+  const W=$('chart').clientWidth,H=300,L=56,B=28,T=22,v=series.map(f),max=metric==='review'?5:Math.max(...v)||1;
+  const raw=max/4,p=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(k=>k*p).find(s=>s>=raw),top=metric==='review'?5:Math.ceil(max/step)*step,st2=metric==='review'?1:step;
+  const y=x=>H-B-(H-B-T)*x/top,bw=(W-L)/series.length;let s='';
+  for(let t=0;t<=top+1e-9;t+=st2)s+=`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${sm(t)}</text>`;
+  const pk=v.indexOf(Math.max(...v)),w=Math.min(24,bw-2);
+  series.forEach((a,i)=>{const x=L+bw*i+(bw-w)/2,yy=y(v[i]),h=H-B-yy,r=Math.min(4,h);
+    s+=`<path d="M${x} ${H-B}v${-(h-r)}q0 ${-r} ${r} ${-r}h${w-2*r}q${r} 0 ${r} ${r}v${h-r}z" fill="var(--${metric==='late'?'red':'blue'})"/>`;
+    if(a.m.endsWith('-01')||(a.m.endsWith('-07')&&W>420))s+=`<text x="${L+bw*(i+.5)}" y="${H-8}" text-anchor="${i?'middle':'start'}">${month(a.m)}</text>`;
+    if(i===pk&&metric!=='review')s+=`<text x="${Math.min(W-30,Math.max(L+30,x+w/2))}" y="${yy-6}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${sm(v[i])}</text>`});
+  $('chart').innerHTML=s;
+  $('chart').onpointermove=e=>{const X=e.clientX-$('chart').getBoundingClientRect().left,i=Math.floor((X-L)/bw);if(!series[i]){$('tip').hidden=true;return}$('tip').hidden=false;$('tip').textContent=`${month(series[i].m)}: ${full(v[i])}`;$('tip').style.left=Math.max(0,Math.min(W-$('tip').offsetWidth,L+bw*(i+.5)-$('tip').offsetWidth/2))+'px'};
+  $('chart').onpointerleave=()=>$('tip').hidden=true;
+}
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;
+  $('late').innerHTML=d.delay.map((x,i)=>`<div class="${i>1?'bad':''}">${esc(x.label)}<i><b style="width:${x.bad*100}%"></b>${Math.round(x.bad*100)}%</i></div>`).join('');
+  $('late').querySelectorAll('b').forEach(b=>b.style.width=`calc((100% - 60px)*${parseFloat(b.style.width)/80})`);
+  const size={};d.months.forEach(x=>size[x.s]=(size[x.s]||0)+x.o);
+  $('state').innerHTML='<option value="">All states'+Object.keys(size).sort((a,b)=>size[b]-size[a]).map(s=>`<option value="${esc(s)}">${esc(s)} (${fmt(size[s])} orders)`).join('');
+  $('tabs').innerHTML=Object.entries(M).map(([k,x])=>`<button data-k="${k}" aria-pressed="${k===metric}">${x[0]}</button>`).join('');
+  $('tabs').onclick=e=>{const k=e.target.dataset.k;if(!k)return;metric=k;$('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));draw()};
+  $('state').onchange=draw;draw()}).catch(()=>$('ctitle').textContent='The data file could not be loaded. Serve this folder with a web server and reload.');
+const ro=new ResizeObserver(draw);ro.observe($('chart'));
+}
+</script></body></html>

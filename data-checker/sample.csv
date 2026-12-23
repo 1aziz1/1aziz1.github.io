@@ -1,0 +1,16 @@
+order_id;order_date;client;city;product;quantity;unit_price;phone
+1001;2026-03-02;Amira Ben Salah;Tunis;Olive oil 1L;2;24,500;071000101
+1002;2026-03-02;Youssef Trabelsi;tunis;Couscous 1kg;5;2,350;071000102
+1003;03/03/2026;Salma Gharbi; Sousse;Harissa 380g;3;4,200;073000103
+1004;2026-03-03;Karim Jlassi;Sfax;Olive oil 1L;1;24,500;N/A
+1004;2026-03-03;Karim Jlassi;Sfax;Olive oil 1L;1;24,500;N/A
+1005;2026-03-04;Nour Haddad;SFAX;Dates 500g;4;9,800;074000105
+1006;05/03/2026;Mehdi Bouazizi;Bizerte;Couscous 1kg;6;2,350;072000106
+1007;2026-03-05;;Tunis;Mint tea 200g;2;5,100;071000107
+1008;2026-03-06;Ines Mansour;Sousse;Dates 500g;200;9,800;073000108
+1009;2026-03-06;Omar Chebbi;Nabeul;Harissa 380g;3;four;072000109
+1010;2026-03-07;Leila Ayari;Tunis;Olive oil 1L;2;24,500;071000110
+1011;31/02/2026;Sami Khelifi;Sfax;Couscous 1kg;4;2,350;-
+1012;2026-03-08;Rania Zouari;Bizerte;Mint tea 200g;3;5,100;072000112
+1013;2026-03-09;Walid Hamdi;Sousse;Olive oil 1L;1;1 250,000;073000113
+1014;2026-03-09;Asma Riahi;Tunis;Dates 500g;2;9,800;071000114

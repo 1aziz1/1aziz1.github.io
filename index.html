@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mohamed Aziz Jabari</title>
+<meta name="description" content="Data projects by Mohamed Aziz Jabari, BI and data engineering developer in Tunisia.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#111214,#f3f3f1);--soft:light-dark(#585b61,#b0b3ba)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif}
+header,footer{padding:clamp(40px,7vw,88px) max(6vw,18px) clamp(28px,4vw,48px)}h1{font-size:clamp(38px,7vw,68px);line-height:1;font-weight:800;margin:0 0 16px;text-wrap:balance}p{max-width:62ch;margin:0 0 12px}a{color:inherit;text-underline-offset:4px}:focus-visible{outline:3px solid #0b4fa8;outline-offset:3px}
+main a{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,72px);align-items:center;padding:clamp(32px,5vw,60px) max(6vw,18px);text-decoration:none}main a:hover h2{text-decoration:underline;text-underline-offset:5px}
+h2{font-size:clamp(27px,4vw,40px);line-height:1.08;margin:0 0 10px;font-weight:800;text-wrap:balance}small{font-size:15px;font-weight:600}
+.w{background:#ffd21f;color:#10203f}.f{background:#0b6b3a;color:#fff}.d{background:#ff4a1c;color:#120d0b}
+.w div:last-child{display:grid;gap:9px}.w i{display:block;height:22px;border-radius:0 4px 4px 0;background:#0b4fa8}.w i:nth-child(n+3){background:#d8321f}
+.f div:last-child{border:3px solid #fff;aspect-ratio:2.3;position:relative}.f div:last-child::before{content:"";position:absolute;left:50%;height:100%;border-left:3px solid #fff}.f div:last-child::after{content:"";position:absolute;left:50%;top:50%;height:46%;aspect-ratio:1;border:3px solid #fff;border-radius:50%;transform:translate(-50%,-50%)}
+.d div:last-child{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.d i{height:26px;background:#fff}.d i.x{background:#120d0b}
+@media(max-width:680px){main a{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Mohamed Aziz Jabari</h1><p>I turn raw data into something people can decide with: pipelines, warehouses and dashboards. Based in Bizerte, Tunisia. I work in Arabic, French and English.</p><p><a href="https://github.com/1aziz1">GitHub</a> &nbsp; <a href="mailto:jabarimohamedaziz@gmail.com">jabarimohamedaziz@gmail.com</a></p></header>
+<main>
+<a class="w" href="marketplace-warehouse/"><div><h2>Marketplace warehouse</h2><p>99,441 real orders modelled as a star schema, with 24 automatic tests. It shows what late delivery does to customer reviews.</p><small>SQL, dbt, DuckDB, Python</small></div><div aria-hidden="true"><i style="width:12%"></i><i style="width:16%"></i><i style="width:41%"></i><i style="width:85%"></i><i style="width:100%"></i></div></a>
+<a class="f" href="football-forecast/"><div><h2>Football forecast</h2><p>Pick two national teams and see the odds. The model was tested on 8,808 matches it had never seen.</p><small>Python, pandas, SciPy, pytest</small></div><div aria-hidden="true"></div></a>
+<a class="d" href="data-checker/"><div><h2>Data checker</h2><p>Open a CSV file, see every bad cell, and copy the PostgreSQL code that cleans it. Nothing leaves your browser.</p><small>JavaScript, PostgreSQL, automated tests</small></div><div aria-hidden="true" id="cells"></div></a>
+</main>
+<footer><p>The code for all three is in <a href="https://github.com/1aziz1/1aziz1.github.io">one repository</a>. Every push runs the tests.</p></footer>
+<script>document.getElementById('cells').innerHTML=Array.from({length:25},(_,i)=>`<i${[3,7,11,18,24].includes(i)?' class="x"':''}></i>`).join('')</script>
+</body></html>

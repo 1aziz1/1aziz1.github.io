@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data checker</title>
+<meta name="claude:search" content="A tool that checks a CSV file for data quality problems. Open or paste a file and it marks missing values, mixed date formats, numbers stored as text, duplicates, spelling variants and outliers in the table, then writes PostgreSQL cleaning code to copy. Nothing leaves the browser. White, black and vermilion; a CSV profiler or data linter.">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#0e0e0e,#f6efec);--soft:light-dark(#5b5b5b,#b7aaa5);--line:light-dark(#dedede,#392e2a);--hot:#ff4a1c;--mark:light-dark(#ffd9cd,#6b2412)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
+section,footer{padding:clamp(28px,4vw,56px) max(5vw,16px)}section>*,footer>*{max-width:1240px;margin-inline:auto}
+h1,h2{font-family:'Sofia Sans Condensed','Instrument Sans',sans-serif;font-weight:800;line-height:1.05;text-wrap:balance}h1{font-size:clamp(36px,6vw,52px);margin-block:0 8px}h2{font-size:clamp(26px,3.6vw,34px);margin-block:0 10px}p{margin:0 0 12px}p>span{display:block;max-width:68ch}
+a{color:inherit;text-underline-offset:3px}button,.file{font:600 16px 'Instrument Sans',sans-serif;min-height:46px;padding:10px 18px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}:focus-visible,.file:focus-within{outline:3px solid var(--hot);outline-offset:2px}
+</style></head><body>
+<style>
+.top{background:var(--hot);color:#120d0b}.top button,.top .file{background:transparent;color:#120d0b;border-color:#120d0b}.top .file{background:#120d0b;color:#fff}.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.file input{position:absolute;opacity:0;width:1px;height:1px}
+.top.over{outline:4px dashed #120d0b;outline-offset:-12px}#paste{width:100%;min-height:130px;margin-top:12px;font:16px/1.4 ui-monospace,monospace;padding:12px;border:2px solid #120d0b;border-radius:6px;background:#fff;color:#120d0b}
+</style>
+<section class="top" id="drop"><h1>Find what is wrong in a CSV file</h1><p><span>Open a file and see every bad cell, then copy the SQL that cleans it. The file stays in your browser: nothing is uploaded.</span></p>
+<div class="acts"><label class="file">Open a CSV file<input type="file" id="file" accept=".csv,.tsv,.txt,text/csv"></label><button id="pbtn" aria-expanded="false" aria-controls="paste">Paste text</button><button id="again">Load the sample</button></div>
+<textarea id="paste" hidden aria-label="Paste CSV text here" placeholder="Paste CSV text here"></textarea></section>
+<style>
+.sum{display:flex;flex-wrap:wrap;gap:8px 36px;align-items:baseline;margin-bottom:18px}.sum b{font:800 clamp(30px,5vw,46px)/1 'Sofia Sans Condensed',sans-serif;margin-right:7px}
+.work{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px}
+#finds{display:grid;gap:6px;align-content:start}#finds button{display:block;width:100%;text-align:left;border:1.5px solid var(--line);font-weight:400;line-height:1.35;padding:10px 12px}#finds button b{display:block}#finds button[aria-pressed=true]{border-color:var(--hot);background:var(--mark)}
+.grid{overflow:auto;max-height:560px;border:1.5px solid var(--line);border-radius:6px}table{border-collapse:collapse;font-size:14px;width:100%}th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:pre}th{position:sticky;top:0;background:var(--bg);line-height:1.25}th small{display:block;font-weight:400;color:var(--soft)}td.bad{background:var(--mark);font-weight:600}td.dim{opacity:.35}td.bad:empty::after{content:"empty";font-weight:400;font-style:italic}
+@media(max-width:820px){.work{grid-template-columns:1fr}}
+</style>
+<section><div class="sum" id="sum" aria-live="polite"></div><div class="work"><div id="finds"></div><div><div class="grid" id="grid" tabindex="0" aria-label="Table preview"></div><p id="more" style="color:var(--soft);font-size:14px;margin-top:8px"></p></div></div></section>
+<style>.sql{background:light-dark(#f4f1ef,#1d1512)}pre{overflow:auto;max-height:420px;background:#120d0b;color:#f6efec;padding:18px;border-radius:6px;font:14px/1.5 ui-monospace,Menlo,monospace;margin-block:14px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}</style>
+<section class="sql"><h2>The cleaning, as SQL</h2><p><span>For PostgreSQL 16 or newer. Load the file into a table called raw_data with text columns, read this, then run it. It creates a view, so the original rows are never changed. Outliers are only pointed out: whether 200 is a typing mistake or a big order is your decision.</span></p><div class="row"><button id="copy">Copy the SQL</button><span id="said" role="status"></span></div><pre id="sql" tabindex="0"></pre></section>
+<footer><p>Built in plain JavaScript with no libraries. The SQL is tested on a real PostgreSQL engine. <a href="https://github.com/1aziz1/1aziz1.github.io/tree/main/data-checker">Read the code on GitHub</a>.</p></footer>
+<script type="module">
+import { readTable, checkTable, cleaningSql } from './checker.js';
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),n=x=>x.toLocaleString('en-US'),SHOW=100;
+const LABEL={duplicate:'Copied rows',missing:'Missing values','fake-empty':'Hidden missing values',spaces:'Extra spaces','wrong-type':'Wrong kind of value','number-format':'Number format','date-format':'Mixed date formats',outlier:'Unusual values',spelling:'Same word, different capitals'};
+let table,report,name='',on=null;
+function load(text,label){
+  if(!text.trim()){$('sum').textContent='That file is empty. Open another one or load the sample.';return}
+  table=readTable(text);report=checkTable(table);name=label;on=null;
+  $('sum').innerHTML=`<span><b>${n(table.rows.length)}</b>rows</span><span><b>${table.columns.length}</b>columns</span><span><b>${(report.clean*100).toFixed(report.clean>.99&&report.clean<1?2:0)}%</b>of cells are fine</span><span style="color:var(--soft)">${esc(label)}</span>`+(table.uneven?`<span>${n(table.uneven)} rows do not have the same number of columns as the header.</span>`:'');
+  $('finds').innerHTML=report.findings.length?report.findings.map((f,i)=>`<button data-i="${i}" aria-pressed="false"><b>${f.column?esc(f.column)+': ':''}${LABEL[f.kind]}</b>${n(f.rows.length)} ${esc(f.text)}</button>`).join(''):'<p><b>No problems found.</b> The checks cover missing values, types, formats, copies, spelling and outliers.</p>';
+  $('sql').textContent=cleaningSql(table,report);$('said').textContent='';draw()}
+function draw(){
+  const list=on===null?report.findings:[report.findings[on]],bad=new Set();
+  list.forEach(f=>{const c=f.column===null?-1:report.profiles.findIndex(p=>p.name===f.column);f.rows.forEach(r=>{if(c<0)table.columns.forEach((_,i)=>bad.add(r+'|'+i));else bad.add(r+'|'+c)})});
+  let idx=on===null?[...table.rows.keys()]:report.findings[on].rows;const all=idx.length;idx=idx.slice(0,SHOW);
+  $('grid').innerHTML='<table><thead><tr><th>Row'+report.profiles.map(p=>`<th>${esc(p.name)}<small>${p.type}, ${n(p.distinct)} different</small>`).join('')+'<tbody>'+idx.map(r=>`<tr><td>${r+1}</td>`+table.rows[r].map((v,c)=>`<td${bad.has(r+'|'+c)?' class="bad"':''}>${esc(v)}</td>`).join('')).join('')+'</table>';
+  $('more').textContent=all>SHOW?`Showing the first ${SHOW} of ${n(all)} rows. Every row was checked.`:on===null?'Tap a problem to see only its rows.':'Tap the problem again to see every row.'}
+$('finds').onclick=e=>{const b=e.target.closest('button');if(!b)return;on=on===+b.dataset.i?null:+b.dataset.i;$('finds').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===on));draw()};
+const open=async f=>{if(f)load(await f.text(),f.name)};
+$('file').onchange=e=>{open(e.target.files[0]);e.target.value=''};
+$('pbtn').onclick=()=>{const h=$('paste').hidden=!$('paste').hidden;$('pbtn').setAttribute('aria-expanded',!h);if(!h)$('paste').focus()};
+$('paste').oninput=e=>{if(e.target.value.trim())load(e.target.value,'Pasted text')};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};$('drop').ondragleave=()=>$('drop').classList.remove('over');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');open(e.dataTransfer.files[0])};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('sql').textContent);$('said').textContent='Copied'}catch{$('said').textContent='Copying is blocked here. Select the text below instead.'}};
+const sample=()=>fetch('sample.csv').then(r=>r.text()).then(t=>load(t,'Made-up sample: a small shop'));$('again').onclick=sample;sample();
+</script></body></html>
