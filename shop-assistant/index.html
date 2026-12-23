@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assistant pour votre boutique</title>
+<meta name="description" content="Un assistant répond à vos clients sur WhatsApp : prix, stock, commandes. Les demandes délicates vous attendent. Essayez la démo.">
+<meta property="og:title" content="Un assistant pour votre boutique"><meta property="og:description" content="Il répond à vos clients. Les demandes délicates vous attendent.">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#14233f;--soft:#4a5a78;--blue:#12479e;--deep:#0b2f6d;--sky:#e3ecfa;--sun:#f5b81c;--warn:#a13d08}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 'Readex Pro',system-ui,sans-serif;overflow-x:clip}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+section,footer{padding:clamp(30px,5vw,70px) max(5vw,16px)}section>*,footer>*{max-width:1080px;margin-inline:auto}
+h1,h2,h3{line-height:1.15;margin-block:0 12px;font-weight:700;text-wrap:balance}h1{font-size:clamp(33px,5.4vw,58px);letter-spacing:-.02em}h1>span{display:block;max-width:17ch}h2{font-size:clamp(25px,3.4vw,36px);letter-spacing:-.01em}h3{font-size:18px}
+p{margin-block:0 14px}p>span{display:block;max-width:60ch}a{color:inherit;text-underline-offset:4px}button,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{background:var(--blue);color:#fff;padding-top:18px}.lang{display:flex;justify-content:flex-end;margin-bottom:clamp(20px,5vw,48px)}.lang button{background:none;border:1.5px solid #ffffff80;border-radius:6px;color:#fff;min-height:44px;padding:6px 16px;cursor:pointer}.lang button:hover{background:#ffffff1f}
+.go{margin-top:20px}.cta{display:inline-flex;align-items:center;min-height:52px;padding:10px 24px;border-radius:8px;background:var(--sun);color:#1c1500;font-weight:500;text-decoration:none}.cta:hover{background:#ffcb45}
+.demo{background:var(--sky)}.ask{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px 26px}.ask button{background:#fff;border:1.5px solid #9db6de;border-radius:8px;min-height:46px;padding:8px 14px;cursor:pointer;text-align:start}.ask button:hover{border-color:var(--blue)}.ask button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,4vw,48px);align-items:start}.scr{background:#fff;border-radius:14px;padding:18px;min-height:390px;display:flex;flex-direction:column;gap:10px}.scr h3{margin:0 0 4px;padding-bottom:10px;border-bottom:1.5px solid var(--sky)}
+.b{max-width:86%;padding:10px 14px;border-radius:14px;overflow-wrap:anywhere;white-space:pre-line;align-self:flex-start;background:#eef1f6;border-end-start-radius:3px}.b.s{align-self:flex-end;background:#cfe0fb;border-end-start-radius:14px;border-end-end-radius:3px}
+.photo{width:150px;height:104px;border-radius:8px;display:block}
+.why{color:var(--warn);margin:0;font-weight:500}textarea{display:block;width:100%;min-height:112px;border:1.5px solid #9db6de;border-radius:8px;padding:10px 12px;margin-top:4px;resize:vertical}.act{display:flex;flex-wrap:wrap;gap:8px}.act button{border:0;border-radius:8px;min-height:48px;padding:8px 18px;font-weight:500;cursor:pointer;background:var(--blue);color:#fff}.act button.no{background:var(--sky);color:var(--ink)}
+.small{font-size:15px;color:var(--soft);margin-top:20px}.does{display:grid;grid-template-columns:1fr 1fr;gap:26px clamp(24px,5vw,72px);margin:22px auto 0}.does h3{margin-bottom:4px}.does p{margin:0;max-width:46ch}
+ol{margin-block:18px 0;padding-left:1.3em}li{margin-bottom:10px;max-width:62ch}li::marker{font-weight:700;color:var(--blue)}.how{background:#fff5da}
+.end{background:var(--deep);color:#fff}footer{background:var(--deep);color:#d5e0f5;font-size:15px;padding-top:0}
+@media(max-width:760px){.two,.does{grid-template-columns:1fr}.scr{min-height:0}}
+</style></head><body>
+<section class="top"><div class="lang"><button type="button" id="lang" lang="en">English</button></div><h1><span data-t="h1"></span></h1><p><span data-t="lead"></span></p><div class="go"><a class="cta" href="#demo" data-t="try"></a></div></section>
+<section class="demo" id="demo"><h2 data-t="demo"></h2><p><span data-t="pick"></span></p><div class="ask" id="ask" role="group"></div>
+<div class="two"><div class="scr" aria-live="polite"><h3 data-t="client"></h3><div id="chat" style="display:contents"></div></div><div class="scr" aria-live="polite"><h3 data-t="you"></h3><div id="own" style="display:contents"></div></div></div>
+<p class="small"><span data-t="note"></span></p></section>
+<section><h2 data-t="does"></h2><div class="does"><div><h3 data-t="d1"></h3><p data-t="d1b"></p></div><div><h3 data-t="d2"></h3><p data-t="d2b"></p></div><div><h3 data-t="d3"></h3><p data-t="d3b"></p></div><div><h3 data-t="d4"></h3><p data-t="d4b"></p></div></div></section>
+<section class="how"><h2 data-t="how"></h2><ol><li data-t="s1"></li><li data-t="s2"></li><li data-t="s3"></li></ol></section>
+<section class="end"><h2 data-t="end"></h2><p><span data-t="endb"></span></p><div class="go"><a class="cta" href="../#contact" data-t="write"></a></div></section>
+<footer><p>Mohamed Aziz Jabari, Bizerte. <a href="../" data-t="more"></a></p></footer>
+<script>
+{const T={fr:{title:'Assistant pour votre boutique',h1:'Vos clients ont une réponse. Vous gardez la main.',lead:'Un assistant répond aux questions simples sur WhatsApp : prix, stock, commandes, horaires. Il vérifie tout dans les données de votre boutique. Pour une demande délicate, il vous attend.',try:'Essayer la démo',demo:'Essayez',pick:"Choisissez un message. Vous verrez ce que reçoit votre client, et ce qui s'affiche chez vous.",client:'Votre client',you:'Vous',note:"Démo : la boutique et les clients sont inventés, et les réponses ont été écrites à l'avance. Rien n'est envoyé.",
+does:"Ce qu'il fait pour vous",d1:'Il répond dans la langue du client',d1b:'Français, arabe ou anglais, avec vos prix et votre stock du jour.',d2:'Il ne promet rien à votre place',d2b:"Remboursement, réclamation, remise : c'est vous qui répondez. Sa réponse est prête, vous l'envoyez ou vous la changez.",d3:'Il résume votre journée',d3b:'Le soir : combien de messages, sur quels sujets, et ceux qui vous attendent encore.',d4:'Il surveille votre stock',d4b:'Le matin, il prépare la commande au fournisseur pour les produits bientôt épuisés. Vous la vérifiez.',
+how:'Comment on commence',s1:'Vous me donnez votre liste de produits et vos règles : livraison, horaires, retours.',s2:"Les premières semaines, vous validez chaque réponse avant l'envoi.",s3:'Quand vous êtes content, vous le laissez répondre seul aux questions simples. Un bouton suffit pour revenir en arrière.',
+end:'Vous avez une boutique ?',endb:"Je cherche une première boutique pour l'essayer en vrai. Dites-moi ce que vous vendez et les questions qui reviennent le plus.",write:'Me contacter',more:'Mes autres projets',
+ok:"Rien à faire : l'assistant a répondu.",chk:'Vérifié :',wait:'Ce message vous attend',ans:'Votre réponse',send:'Envoyer',no:'Ne pas répondre',sent:'Votre réponse est partie.',skip:'Le client ne recevra pas de réponse.',empty:'Écrivez une réponse.',photo:'Une photo'},
+en:{title:'An assistant for your shop',h1:'Your customers get an answer. You stay in charge.',lead:"An assistant answers simple questions on WhatsApp: prices, stock, orders, opening hours. It checks everything in your shop's data. When a request is delicate, it waits for you.",try:'Try the demo',demo:'Try it',pick:'Pick a message. You will see what your customer receives, and what appears on your side.',client:'Your customer',you:'You',note:'Demo: the shop and its customers are invented, and the answers were written in advance. Nothing is sent.',
+does:'What it does for you',d1:"It answers in the customer's language",d1b:"French, Arabic or English, with your prices and today's stock.",d2:'It promises nothing in your name',d2b:'Refunds, complaints, discounts: you answer those. Its draft is ready, and you send it or change it.',d3:'It sums up your day',d3b:'In the evening: how many messages, what about, and which ones still wait for you.',d4:'It watches your stock',d4b:'In the morning, it prepares the supplier order for products that are running out. You check it.',
+how:'How we start',s1:'You give me your list of products and your rules: delivery, opening hours, returns.',s2:'For the first weeks, you check every answer before it is sent.',s3:'When you are happy, you let it answer simple questions alone. One button takes you back.',
+end:'Do you have a shop?',endb:'I am looking for a first shop to try it for real. Tell me what you sell and which questions come back most.',write:'Contact me',more:'My other projects',
+ok:'Nothing to do: the assistant answered.',chk:'Checked:',wait:'This message waits for you',ans:'Your answer',send:'Send',no:'Do not answer',sent:'Your answer is on its way.',skip:'The customer will not get an answer.',empty:'Write an answer.',photo:'A photo'}};
+const HOLD='Merci pour votre message, nous vous répondons bientôt.';
+const M=[{q:'Bonjour, prix de la harissa ?',a:'Bonjour, la harissa 200 g est à 7,900 DT et elle est en stock.',c:{fr:'prix et stock de la harissa',en:'price and stock of harissa'}},
+{q:'وقتاش تحلو؟',a:'مرحبا، نفتح من الاثنين إلى السبت من 9:00 إلى 18:00، والأحد مغلق.',c:{fr:"vos horaires d'ouverture",en:'your opening hours'}},
+{q:'Hi, where is my order 1041?',a:'Hello, your order 1041 was shipped. It should arrive tomorrow.',c:{fr:'la commande 1041, qui est bien à ce numéro',en:'order 1041, which belongs to this phone number'}},
+{q:'Deux bols sont arrivés cassés, je veux être remboursée.',a:"Bonjour, je suis désolé pour les bols. Pouvez-vous m'envoyer une photo ?",w:{fr:"Demande de remboursement : c'est à vous de répondre.",en:'Refund request: this one is yours to answer.'}},
+{q:"Je suis allergique à l'ail, je peux manger la harissa ?",a:'Bonjour, je vérifie les ingrédients avec le producteur et je vous réponds.',w:{fr:"Question de santé : l'assistant ne répond pas seul.",en:'Health question: the assistant does not answer alone.'}},
+{photo:1,q:'',a:'',w:{fr:"C'est une photo : l'assistant ne peut pas la lire.",en:'This is a photo: the assistant cannot read it.'}}];
+const $=i=>document.getElementById(i),mk=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};let L=/^en/.test(navigator.language||'fr')?'en':'fr',now=0,said={};
+const bubble=(x,c)=>{const b=mk('div',x,'b'+(c?' s':''));b.dir='auto';return b};
+const pic=()=>{const b=mk('div',null,'b');b.innerHTML='<svg class="photo" viewBox="0 0 150 104" role="img"><rect width="150" height="104" fill="#e8d9c0"/><path d="M34 46h82c0 26-16 40-41 40S34 72 34 46z" fill="#2c62b8"/><ellipse cx="75" cy="46" rx="41" ry="9" fill="#7fa6e0"/><path d="M84 40l-8 14 9 8-6 22" fill="none" stroke="#e8d9c0" stroke-width="4"/></svg>';b.firstChild.setAttribute('aria-label',T[L].photo);return b};
+function show(){const t=T[L],m=M[now],s=said[now],chat=[m.photo?pic():bubble(m.q)];
+ if(!m.w)chat.push(bubble(m.a,1));else{chat.push(bubble(HOLD,1));if(s&&s!==true)chat.push(bubble(s,1))}
+ $('chat').replaceChildren(...chat);
+ if(!m.w){const p=mk('p',t.ok);p.style.margin=0;$('own').replaceChildren(p,mk('p',t.chk+' '+m.c[L]+'.'))}
+ else if(s)$('own').replaceChildren(mk('p',s===true?t.skip:t.sent));
+ else{const lab=mk('label',t.ans),ta=mk('textarea');ta.value=m.a;ta.dir='auto';lab.append(ta);const act=mk('div',null,'act'),y=mk('button',t.send),n=mk('button',t.no,'no');y.type=n.type='button';y.onclick=()=>{const v=ta.value.trim();if(!v){ta.placeholder=t.empty;return ta.focus()}said[now]=v;show()};n.onclick=()=>{said[now]=true;show()};act.append(y,n);
+  $('own').replaceChildren(mk('strong',t.wait),mk('p',m.w[L],'why'),lab,act)}
+ [...$('ask').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===now))}
+function text(){const t=T[L];document.documentElement.lang=L;document.title=t.title;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);const o=L==='fr'?'en':'fr';$('lang').textContent=o==='en'?'English':'Français';$('lang').lang=o;$('ask').setAttribute('aria-label',t.pick);
+ $('ask').replaceChildren(...M.map((m,i)=>{const b=mk('button',m.photo?t.photo:m.q);b.type='button';b.dir='auto';b.onclick=()=>{now=i;delete said[i];show()};return b}));show()}
+$('lang').onclick=()=>{L=L==='fr'?'en':'fr';text()};text()}
+</script></body></html>
