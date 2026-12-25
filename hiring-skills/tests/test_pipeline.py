@@ -114,6 +114,15 @@ def test_an_employer_who_posts_every_month_counts_once(tmp_path):
     assert dict(db.execute("select skill, share from skill_year").fetchall()) == {"Java": 0.5, "SQL": 1.0}
 
 
+def test_web_tools_are_not_part_of_the_advice(tmp_path):
+    make(tmp_path, ["2023-12"], poster="old")
+    for month in ("2025-12", "2026-01"):
+        make(tmp_path, [month], start=int(month[-2:]) * 1000, skills="SQL|Python|dbt|React")
+    out = p.report(p.connect(tmp_path), [], [dict(when="2026-01-10")])
+    names = [s["name"] for s in out["skills"]]
+    assert {tuple(names[i] for i in ad) for ad in out["ads"]} == {("SQL", "Python", "dbt")}
+
+
 def test_small_changes_are_not_called_a_trend():
     assert p.verdict(52, 100, 50, 100) == "steady"
     assert p.verdict(60, 100, 45, 100) == "steady"      # would pass the usual 95% test

@@ -4,6 +4,7 @@ Live site: https://1aziz1.github.io
 
 | Project | What it shows | Tools |
 |---|---|---|
+| [What data jobs ask for](hiring-skills) | Which tools are rising or fading in 48,000+ job ads. Updates itself every Monday | Python, SQL, DuckDB, GitHub Actions |
 | [Project deadline simulator](project-deadline) | The real chance of finishing on time, and the task to protect first | JavaScript, Monte Carlo |
 | [Customer call list](customer-call-list) | Overdue regular customers in 541,909 real sales lines | SQL, DuckDB, Python, JavaScript |
 | [Shop assistant](https://1aziz1.github.io/shop-assistant/) | Answers customers on WhatsApp, leaves delicate requests to the owner (demo only) | n8n, AI agent, PostgreSQL |

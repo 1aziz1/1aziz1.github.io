@@ -155,7 +155,9 @@ def report(db, checks, runs):
                            verdict=verdict(c["now"], now, c["then"], then),
                            trend=[round(share.get((name, y["year"]), 0), 4) for y in years]))
     index = {s["name"]: i for i, s in enumerate(skills)}
-    ads = [sorted(index[x] for x in r["skills"].split("|")) for r in rows("select skills from one_each where period = 'now' and skills <> '' order by id")]
+    # Web tools are left out of the advice: they usually belong to another job in the same ad.
+    web = {name for name, kind, _ in SKILLS if kind == "Web"}
+    ads = [sorted(index[x] for x in r["skills"].split("|") if x not in web) for r in rows("select skills from one_each where period = 'now' and skills <> '' order by id")]
     return dict(updated=runs[-1]["when"], **totals, now=now, then=then, junior=size["now"]["junior"], years=years, skills=skills,
                 ads=[a for a in ads if len(a) >= MIN_TOOLS], checks=checks, runs=runs[-12:][::-1])
 

@@ -67,3 +67,5 @@ jobs:
         working-directory: project-deadline
       - run: npm test
         working-directory: customer-call-list
+      - run: npm test
+        working-directory: hiring-skills

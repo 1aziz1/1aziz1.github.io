@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What data jobs ask for</title>
+<meta name="description" content="A pipeline that reads new job ads every Monday and shows which data tools are rising, which are fading, and which one to learn next.">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15140f);--ink:light-dark(#1f1b0c,#f4f0e2);--soft:light-dark(#645d45,#b8b19a);--line:light-dark(#e6e1cf,#38352a);--up:light-dark(#0b4fa8,#4a8ae0);--down:light-dark(#c22f12,#e2583c);--tint:light-dark(#fbf6e3,#1e1c14)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Familjen Grotesk',system-ui,sans-serif;overflow-x:clip}
+section,footer{padding:clamp(28px,4.5vw,60px) max(5vw,16px)}section>*,footer>*{max-width:1120px;margin-inline:auto}
+h1,h2{line-height:1.08;font-weight:700;text-wrap:balance}h1{font-size:clamp(31px,5vw,52px);margin-block:0 14px;max-width:1120px}h2{font-size:clamp(25px,3.4vw,35px);margin-block:0 8px}h3{margin:0 0 4px;font-size:19px}p{margin-block:0 14px}p>span{display:block;max-width:66ch}a{color:inherit;text-underline-offset:3px}:focus-visible{outline:3px solid var(--up);outline-offset:2px}
+.note{color:var(--soft);font-size:15px}
+.top{background:#ffd95c;color:#1f1b0c;--up:#0b4fa8;--down:#c22f12;--bg:#ffd95c}
+.key{display:flex;gap:6px 22px;flex-wrap:wrap;font-weight:500;font-size:15px;margin-block:20px 10px}.key i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;background:var(--c)}.key i.o{background:none;border:3px solid #1f1b0c}
+.move>div{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center;min-height:36px;font-weight:600}.move .t{position:relative;height:30px}.move .t::before{content:"";position:absolute;inset:14px 0 auto;height:2px;background:#1f1b0c22}.move u{position:absolute;top:12px;height:6px;background:var(--c);opacity:.45}.move b{position:absolute;top:6px;width:18px;height:18px;border-radius:50%;margin-left:-9px;background:var(--c);border:2px solid #ffd95c}.move b.o{background:#ffd95c;border:3px solid #1f1b0c}.move em{position:absolute;top:3px;background:#ffd95c;padding-inline:4px;margin-left:-4px;font-style:normal;font-size:15px;white-space:nowrap}
+.kinds{display:grid;gap:14px;margin-block:18px 26px}.kinds fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:110px 1fr;gap:6px 14px;align-items:start}.kinds legend{float:left;font-weight:600;padding:10px 0 0}.kinds fieldset>div{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 16px 'Familjen Grotesk',system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid light-dark(#b9b196,#5d5845);border-radius:22px;min-height:44px;padding:8px 16px;cursor:pointer}button:hover{border-color:var(--up)}button[aria-pressed=true]{background:var(--up);border-color:var(--up);color:light-dark(#fff,#0d1424);font-weight:700}
+.ans{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(22px,5vw,64px);border-top:2px solid var(--ink);padding-top:22px}.big{display:block;font-size:clamp(44px,7vw,74px);line-height:1;font-weight:700;margin-bottom:6px}
+.bars{display:grid;gap:10px;margin-top:12px}.bars div{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;font-weight:600}.bars i{display:flex;align-items:center;gap:10px;font-style:normal;white-space:nowrap}.bars i::before{content:"";height:22px;width:calc((100% - 84px)*var(--w));background:var(--up);border-radius:0 4px 4px 0;flex:none}
+.tint{background:var(--tint)}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 0 9px 14px;border-bottom:1px solid var(--line);font-size:16px}th{font-size:14px;color:var(--soft);font-weight:500;line-height:1.2;vertical-align:bottom}th:first-child,td:first-child{text-align:left;padding-left:0;font-weight:600}td svg{display:block;margin-left:auto;overflow:visible}.v{white-space:nowrap}.v.up{color:var(--up);font-weight:700}.v.down{color:var(--down);font-weight:700}.v.steady{color:var(--soft)}
+.steps{list-style:none;padding:0;margin-block:20px 34px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,3vw,36px)}.steps li{border-top:4px solid var(--ink);padding-top:12px}.steps p{font-size:16px;margin:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,5vw,64px)}.checks{list-style:none;padding:0;margin:12px 0}.checks li{padding:7px 0 7px 30px;position:relative;border-bottom:1px solid var(--line)}.checks li::before{content:"✓";position:absolute;left:4px;font-weight:700;color:var(--up)}
+@media(max-width:800px){.steps{grid-template-columns:1fr 1fr}.ans,.cols{grid-template-columns:1fr}}
+@media(max-width:560px){.kinds fieldset{grid-template-columns:1fr}.kinds legend{padding:0}.move>div{grid-template-columns:96px 1fr;gap:10px}.steps{grid-template-columns:1fr}.x{display:none}td,th{font-size:15px;padding-left:8px}}
+</style></head><body>
+<section class="top"><h1 id="head">Which tools do data jobs ask for?</h1>
+<p><span id="sub">Every Monday, a pipeline reads the new job ads and updates this page by itself.</span></p>
+<div class="key"><span><i class="o"></i>2019 and 2020</span><span><i style="--c:#0b4fa8"></i>Last two years, rising</span><span><i style="--c:#c22f12"></i>Last two years, fading</span></div>
+<div class="move" id="move"></div><p style="font-size:15px;margin:14px auto 0"><span>Share of employers whose data job ad names the tool. Only changes too big to be luck are shown.</span></p></section>
+<section><h2>What should you learn next?</h2><p><span>Tick the tools you know. The page looks for the one that opens the most jobs for you. You fit a job when you know at least 60% of the tools it names.</span></p>
+<div class="kinds" id="kinds"></div><div class="ans" aria-live="polite"><div><b class="big" id="fit"></b><p id="fitx"></p></div><div><h3 id="nexth">Learn one of these next</h3><div class="bars" id="next"></div></div></div></section>
+<section class="tint"><h2>All the tools</h2><p><span id="allp"></span></p><div class="scroll"><table id="all"></table></div></section>
+<section><h2>It runs without me</h2><p><span>GitHub starts the pipeline every Monday morning. If one check fails, nothing is published and this page keeps the last good numbers.</span></p>
+<ol class="steps"><li><h3>Collect</h3><p>Downloads the monthly "Who is hiring?" threads of Hacker News. Only new months and the two newest ones, not everything again.</p></li><li><h3>Classify</h3><p>Finds the data jobs and the tools each ad names. The text is not kept, and a code replaces the author's name.</p></li><li><h3>Check</h3><p>Six SQL checks look for missing months, double posts, old data and broken reading.</p></li><li><h3>Publish</h3><p>DuckDB calculates the shares and the new numbers go live here.</p></li></ol>
+<div class="cols"><div><h3>Checks in the last run</h3><ul class="checks" id="checks"></ul></div><div><h3>Last runs</h3><div class="scroll"><table id="runs"></table></div></div></div></section>
+<section class="tint"><div class="cols"><div><h2>What this cannot tell you</h2><p>These ads come mostly from tech startups, many in the United States. Large companies that use Power BI rarely post there, so its low number here does not mean it is not in demand.</p><p>One ad can list several jobs. A tool may belong to the web developer in the same ad, not to the data engineer. So TypeScript, React and Django are only in the table, not in the headline or the advice.</p></div><div><h2>Two mistakes it avoids</h2><p><b>Loud employers.</b> Some companies post the same ad every month. In the first version, that made Java look like it was coming back. Now each employer counts once per period.</p><p><b>False trends.</b> With 35 tools, one or two would seem to move by pure luck. The margin of error is stricter to allow for that.</p></div></div></section>
+<footer><p>Built with Python, SQL, DuckDB and GitHub Actions, with automatic tests. Data: <a href="https://news.ycombinator.com/submitted?id=whoishiring">Hacker News</a>. <a href="https://github.com/1aziz1/1aziz1.github.io/tree/main/hiring-skills">Read the code on GitHub</a>. <a href="../">More projects by Mohamed Aziz Jabari</a></p></footer>
+<script type="module">
+import { countFits, nextSkills } from './match.js';
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),nf=n=>n.toLocaleString('en-US'),pc=x=>x>0&&x<.01?'under 1%':Math.round(x*100)+'%';
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1),day=s=>new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const d=await fetch('data.json').then(r=>r.json()),S=d.skills;
+
+/* Headline and chart: written from the data, so they stay true after every update. */
+const by=v=>S.filter(s=>s.verdict===v&&s.kind!=='Web').sort((a,b)=>Math.abs(b.now-b.then)-Math.abs(a.now-a.then)),up=by('up'),down=by('down'),top=a=>list(a.slice(0,3).map(s=>s.name));
+if(up.length&&down.length)$('head').textContent=`Rising in data jobs: ${top(up)}. Fading: ${top(down)}.`;
+$('sub').textContent=`A pipeline reads the new job ads every Monday and updates this page by itself. So far: ${nf(d.posts)} ads since 2019, of which ${nf(d.data_posts)} are for data jobs. Last update: ${day(d.updated)}, ${d.checks.length} of ${d.checks.length} checks passed.`;
+const max=Math.max(...[...up,...down].map(s=>Math.max(s.now,s.then)))*1.02,X=v=>`calc(9px + (100% - 128px)*${v/max})`;
+$('move').innerHTML=[...up,...down].map(s=>{const a=Math.min(s.now,s.then),b=Math.max(s.now,s.then);return`<div style="--c:var(--${s.verdict})">${esc(s.name)}<span class="t" role="img" aria-label="from ${pc(s.then)} to ${pc(s.now)}" title="${pc(s.then)} in 2019 and 2020, ${pc(s.now)} in the last two years"><u style="left:${X(a)};width:calc((100% - 128px)*${(b-a)/max})"></u><b class="o" style="left:${X(s.then)}"></b><b style="left:${X(s.now)}"></b><em style="left:calc(${X(b)} + 16px)">${s.then<.01&&s.then>0?'&lt;1%':pc(s.then)} → ${s.now<.01&&s.now>0?'&lt;1%':pc(s.now)}</em></span></div>`}).join('');
+
+/* What to learn next */
+const have=new Set(['SQL','Python','PostgreSQL'].map(n=>S.findIndex(s=>s.name===n))),kinds=[...new Set(S.map(s=>s.kind))].filter(k=>k!=='Web');
+$('kinds').innerHTML=kinds.map(k=>`<fieldset><legend>${k}</legend><div>${S.map((s,i)=>s.kind===k?`<button type="button" data-i="${i}" aria-pressed="${have.has(i)}">${esc(s.name)}</button>`:'').join('')}</div></fieldset>`).join('');
+function answer(){const n=countFits(d.ads,have),best=nextSkills(d.ads,have,S.length).slice(0,5);
+  $('fit').textContent=`${n} of ${d.ads.length}`;$('fitx').textContent='data job ads fit you. These are the ads of the last two years that name at least 3 data tools, one per employer.';
+  $('nexth').textContent=best.length?'Learn one of these next':'No single tool opens more jobs. Tick a few more.';
+  $('next').innerHTML=best.map(b=>`<div>${esc(S[b.skill].name)}<i style="--w:${b.gain/best[0].gain}">+${b.gain} ${b.gain>1?'jobs':'job'}</i></div>`).join('')}
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,on=!have.has(i);on?have.add(i):have.delete(i);b.setAttribute('aria-pressed',on);answer()};answer();
+
+/* Table with one small line per tool, all on the same scale */
+const Y=d.years,hi=Math.max(...S.flatMap(s=>s.trend)),W=130,H=30,word={up:'▲ rising',down:'▼ fading',steady:'no clear change'};
+const line=s=>{const P=s.trend.map((v,i)=>[i/(Y.length-1)*W,H-v/hi*H]);return`<svg width="${W}" height="${H}" role="img" aria-label="${Y.map((y,i)=>`${y.year}: ${pc(s.trend[i])}`).join(', ')}"><path d="M${P.map(p=>p.map(n=>n.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="${P.at(-1)[0]}" cy="${P.at(-1)[1]}" r="4" fill="currentColor"/>${P.map((p,i)=>`<rect x="${p[0]-W/Y.length/2}" y="-4" width="${W/Y.length}" height="${H+8}" fill="transparent"><title>${Y[i].year}: ${pc(s.trend[i])}</title></rect>`).join('')}</svg>`};
+$('allp').textContent=`Compared: ${nf(d.then)} employers in 2019 and 2020, and ${nf(d.now)} in the last two years. Fewer employers post data jobs there now: ${nf(Math.max(...Y.map(y=>y.employers)))} at the peak in ${Y.reduce((a,b)=>b.employers>a.employers?b:a).year}, ${nf(Y.at(-1).employers)} in ${Y.at(-1).year}.`;
+$('all').innerHTML=`<thead><tr><th>Tool</th><th>2019 and 2020</th><th>Last two years</th><th class="x">${Y[0].year} to ${Y.at(-1).year}</th><th>Change</th></tr></thead><tbody>`+[...S].sort((a,b)=>b.now-a.now||b.then-a.then).map(s=>`<tr><td>${esc(s.name)}</td><td>${pc(s.then)}</td><td>${pc(s.now)}</td><td class="x">${line(s)}</td><td class="v ${s.verdict}">${word[s.verdict]}</td></tr>`).join('')+'</tbody>';
+
+$('checks').innerHTML=d.checks.map(c=>`<li>${esc(c.name)}</li>`).join('');
+$('runs').innerHTML='<thead><tr><th>Date</th><th>Months read</th><th>New ads</th><th>Seconds</th></tr></thead><tbody>'+d.runs.slice(0,6).map(r=>`<tr><td>${day(r.when)}</td><td>${r.months}</td><td>${nf(+r.new_posts)}</td><td>${r.seconds}</td></tr>`).join('')+'</tbody>';
+</script></body></html>

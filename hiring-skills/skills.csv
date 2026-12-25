@@ -3,7 +3,7 @@ SQL,Languages,(?i:\bSQL\b)
 Python,Languages,(?i:\bpython\b)
 Scala,Languages,\bScala\b
 Java,Languages,(?i:\bjava\b)
-TypeScript,Languages,(?i:\btypescript\b)
+TypeScript,Web,(?i:\btypescript\b)
 Rust,Languages,\bRust\b
 Airflow,Pipelines,(?i:\bairflow\b)
 dbt,Pipelines,(?i:\bdbt\b)
