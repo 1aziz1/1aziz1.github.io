@@ -1,4 +1,5 @@
 """Download the public Olist extracts into data/raw (about 64 MB)."""
+import time
 from pathlib import Path
 from urllib.request import urlretrieve
 
@@ -12,4 +13,12 @@ target.mkdir(parents=True, exist_ok=True)
 for name in FILES:
     if not (target / name).exists():
         print("downloading", name)
-        urlretrieve(BASE + name, target / name)
+        for attempt in range(4):            # a short network problem should not stop the build
+            try:
+                urlretrieve(BASE + name, target / f"{name}.part")
+                break
+            except OSError:
+                if attempt == 3:
+                    raise
+                time.sleep(5 * 2 ** attempt)
+        (target / f"{name}.part").rename(target / name)
