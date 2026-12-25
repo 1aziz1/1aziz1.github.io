@@ -1,0 +1,35 @@
+name: hiring-skills
+on:
+  schedule: [{cron: "23 5 * * 1"}]      # every Monday, 05:23 UTC
+  workflow_dispatch:
+  push:
+    branches: [main, hiring-skills]
+    paths: ["hiring-skills/**.py", "hiring-skills/**.sql", "hiring-skills/skills.csv", ".github/workflows/hiring-skills.yml"]
+concurrency: hiring-skills
+permissions: {contents: write, pages: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -r requirements.txt
+        working-directory: hiring-skills
+      - run: pytest -q
+        working-directory: hiring-skills
+      - run: python pipeline.py
+        working-directory: hiring-skills
+      - name: Save the new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hiring-skills/data hiring-skills/data.json
+          git commit -m "Hiring skills: weekly data update"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+      - name: Ask GitHub Pages to publish it
+        if: github.ref == 'refs/heads/main'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
