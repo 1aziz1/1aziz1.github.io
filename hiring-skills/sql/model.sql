@@ -1,32 +1,35 @@
--- "now" is the last 12 months of threads, "before" is the 12 months before that.
+-- "now" is the last 24 months, "then" is the first 24 months (2019 and 2020).
 create view data_posts as
-with last as (select strptime(max(month), '%Y-%m')::date as m from posts)
-select p.*,
-       strptime(p.month, '%Y-%m')::date as day,
-       case when strptime(p.month, '%Y-%m')::date > last.m - interval 12 month then 'now'
-            when strptime(p.month, '%Y-%m')::date > last.m - interval 24 month then 'before' end as period
-from posts p, last
+with edge as (select strptime(min(month), '%Y-%m')::date as a, strptime(max(month), '%Y-%m')::date as b from posts)
+select p.* replace (coalesce(skills, '') as skills),
+       left(p.month, 4)::int as year,
+       case when strptime(p.month, '%Y-%m')::date > edge.b - interval 24 month then 'now'
+            when strptime(p.month, '%Y-%m')::date < edge.a + interval 24 month then 'then' end as period
+from posts p, edge
 where p.data_job = 1;
 
--- One row per post and skill.
-create view post_skill as
-select id, day, period, unnest(string_split(skills, '|')) as skill
-from data_posts where skills is not null and skills <> '';
+-- Many employers post every month. Each one counts once per period, with its newest ad.
+create view one_each as
+select * from data_posts where period is not null
+qualify row_number() over (partition by period, poster order by id desc) = 1;
+
+create view one_each_year as
+select * from data_posts
+qualify row_number() over (partition by year, poster order by id desc) = 1;
 
 create view period_size as
-select period, count(*) as posts from data_posts where period is not null group by period;
+select period, count(*)::int as employers, sum(junior)::int as junior from one_each group by period;
 
-create view quarters as
-select year(day) || ' Q' || quarter(day) as quarter, count(*) as posts from data_posts group by 1;
+create view years as
+select year, count(*)::int as employers from one_each_year group by year;
 
-create view skill_quarter as
-select s.skill, q.quarter, count(*) / any_value(q.posts) as share
-from post_skill s join quarters q on q.quarter = year(s.day) || ' Q' || quarter(s.day)
-group by all;
+create view skill_year as
+select skill, year, count(*) / any_value(y.employers) as share
+from (select year, unnest(string_split(skills, '|')) as skill from one_each_year where skills <> '')
+join years y using (year)
+group by skill, year;
 
 create view skill_change as
-select skill, (count(*) filter (period = 'now'))::int as now, (count(*) filter (period = 'before'))::int as before
-from post_skill group by skill;
-
-create view junior_year as
-select year(day)::int as year, count(*)::int as posts, sum(junior)::int as junior from data_posts group by 1;
+select skill, (count(*) filter (period = 'now'))::int as now, (count(*) filter (period = 'then'))::int as then
+from (select period, unnest(string_split(skills, '|')) as skill from one_each where skills <> '')
+group by skill;

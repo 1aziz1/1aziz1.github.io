@@ -53,7 +53,7 @@ def test_deleted_short_and_repeated_posts_are_dropped():
     assert [r["id"] for r in p.classify("2026-01", comments)] == [3]
 
 
-def test_no_text_or_author_is_saved():
+def test_no_text_or_name_is_saved():
     row = p.classify("2026-01", [dict(id=1, author="someone", text="Mail me at a@b.com" + PAD)])[0]
     assert list(row) == p.FIELDS and "a@b.com" not in str(row) and "someone" not in str(row)
 
@@ -64,7 +64,7 @@ def make(folder, months, start=0, **change):
         rows = []
         for i in range(120):
             n += 1
-            rows.append(dict(id=n, month=m, data_job=int(i % 5 == 0), junior=0, skills={0: "SQL|Python", 10: "SQL|Python", 5: "Python"}.get(i % 20, "dbt")) | change)
+            rows.append(dict(id=n, month=m, poster=f"p{i}", data_job=int(i % 5 == 0), junior=0, skills={0: "SQL|Python", 10: "SQL|Python", 5: "Python"}.get(i % 20, "dbt")) | change)
         p.save(folder / f"{m}.csv", rows, p.FIELDS)
 
 
@@ -100,12 +100,22 @@ def test_broken_reader_is_caught(tmp_path):
 
 def test_shares_match_a_hand_count(tmp_path):
     make(tmp_path, ["2026-02", "2026-03"])
-    db = p.connect(tmp_path)             # 24 data jobs a month: 18 ask Python, 12 SQL, 6 dbt
-    assert dict(db.execute("select skill, share from skill_quarter").fetchall()) == {"Python": 0.75, "SQL": 0.5, "dbt": 0.25}
-    assert db.execute("select now, before from skill_change where skill = 'SQL'").fetchone() == (24, 0)
+    db = p.connect(tmp_path)             # 24 employers: 18 ask Python, 12 SQL, 6 dbt
+    assert dict(db.execute("select skill, share from skill_year").fetchall()) == {"Python": 0.75, "SQL": 0.5, "dbt": 0.25}
+
+
+def test_an_employer_who_posts_every_month_counts_once(tmp_path):
+    def ad(n, month, poster, skills):
+        return dict(id=n, month=month, poster=poster, data_job=1, junior=0, skills=skills)
+    p.save(tmp_path / "2026-01.csv", [ad(1, "2026-01", "loud", "Java"), ad(2, "2026-01", "quiet", "SQL")], p.FIELDS)
+    p.save(tmp_path / "2026-02.csv", [ad(3, "2026-02", "loud", "Java")], p.FIELDS)
+    p.save(tmp_path / "2026-03.csv", [ad(4, "2026-03", "loud", "Java|SQL")], p.FIELDS)
+    db = p.connect(tmp_path)             # 2 employers, and the newest ad of each one is used
+    assert dict(db.execute("select skill, share from skill_year").fetchall()) == {"Java": 0.5, "SQL": 1.0}
 
 
 def test_small_changes_are_not_called_a_trend():
     assert p.verdict(52, 100, 50, 100) == "steady"
+    assert p.verdict(60, 100, 45, 100) == "steady"      # would pass the usual 95% test
     assert p.verdict(400, 1000, 300, 1000) == "up"
     assert p.verdict(300, 1000, 400, 1000) == "down"

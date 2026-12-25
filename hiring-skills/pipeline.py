@@ -22,8 +22,9 @@ ROOT = Path(__file__).parent
 POSTS, RUNS, RULES, OUT = (ROOT / p for p in ("data/posts", "data/runs.csv", "data/rules.txt", "data.json"))
 API = "https://hn.algolia.com/api/v1"
 FIRST = "2019-01"
+MIN_TOOLS = 3           # the "what to learn next" tool only uses ads that name at least 3 tools
 STILL_OPEN = 2          # people can still add posts to the newest threads
-FIELDS = ["id", "month", "data_job", "junior", "skills"]
+FIELDS = ["id", "month", "poster", "data_job", "junior", "skills"]
 
 SKILLS = [(s["name"], s["kind"], re.compile(s["pattern"])) for s in csv.DictReader((ROOT / "skills.csv").open())]
 TITLE = re.compile(r"Ask HN: Who is hiring\? \((\w+) (\d{4})\)", re.I)
@@ -82,14 +83,17 @@ def plain(text):
 
 
 def classify(month, comments):
-    """One row per job post. The text and the author are never saved."""
+    """One row per job post. The text is never saved, and a code replaces the author's name.
+
+    The code is needed because many companies post the same ad every month."""
     rows, seen = [], set()
     for c in comments:
         text = plain(c.get("text"))
         if len(text) < 100 or text.lower() in seen:     # deleted, a remark, or posted twice
             continue
         seen.add(text.lower())
-        rows.append(dict(id=c["id"], month=month, data_job=int(bool(DATA_JOB.search(text))), junior=int(bool(JUNIOR.search(text))),
+        poster = hashlib.sha256(f"hiring-skills:{c.get('author')}".encode()).hexdigest()[:10]
+        rows.append(dict(id=c["id"], month=month, poster=poster, data_job=int(bool(DATA_JOB.search(text))), junior=int(bool(JUNIOR.search(text))),
                          skills="|".join(name for name, _, pattern in SKILLS if pattern.search(text))))
     return sorted(rows, key=lambda r: r["id"])
 
@@ -106,7 +110,7 @@ def save(path, rows, fields):
 def connect(folder=POSTS):
     db = duckdb.connect()
     db.execute(f"""create table posts as select * from read_csv('{folder}/*.csv', header=true, columns={{
-        'id':'bigint','month':'varchar','data_job':'integer','junior':'integer','skills':'varchar'}})""")
+        'id':'bigint','month':'varchar','poster':'varchar','data_job':'integer','junior':'integer','skills':'varchar'}})""")
     db.execute((ROOT / "sql/model.sql").read_text())
     return db
 
@@ -122,8 +126,12 @@ def check(db, today):
 
 
 # ---------- report ----------
-def verdict(a, n, b, m, z=1.96):
-    """Change in share between two years, with its 95% margin. Inside the margin = no clear change."""
+def verdict(a, n, b, m, z=3.2):
+    """Compare two shares. Inside the margin of error = no clear change.
+
+    z is 3.2 and not the usual 1.96 because 35 tools are tested at once: with 1.96,
+    one or two of them would look like a trend by pure luck.
+    """
     p, q = a / n, b / m
     margin = z * sqrt(p * (1 - p) / n + q * (1 - q) / m)
     return "steady" if abs(p - q) <= margin else "up" if p > q else "down"
@@ -134,28 +142,27 @@ def report(db, checks, runs):
         cur = db.execute(sql)
         return [dict(zip([c[0] for c in cur.description], r)) for r in cur.fetchall()]
 
-    totals = rows("select count(*) posts, sum(data_job)::int data_posts, min(month) first, max(month) last from posts")[0]
-    quarters = rows("select * from quarters order by quarter")
-    share = {(r["skill"], r["quarter"]): r["share"] for r in rows("select * from skill_quarter")}
-    years = {r["period"]: r["posts"] for r in rows("select * from period_size")}
+    totals = rows("select count(*)::int posts, sum(data_job)::int data_posts, min(month) first, max(month) last from posts")[0]
+    years = rows("select * from years order by year")
+    share = {(r["skill"], r["year"]): r["share"] for r in rows("select * from skill_year")}
+    size = {r["period"]: r for r in rows("select * from period_size")}
+    now, then = size["now"]["employers"], size["then"]["employers"]
     counts = {r["skill"]: r for r in rows("select * from skill_change")}
     skills = []
     for name, kind, _ in SKILLS:
-        c = counts.get(name, dict(now=0, before=0))
-        skills.append(dict(name=name, kind=kind, now=round(c["now"] / years["now"], 4), before=round(c["before"] / years["before"], 4),
-                           verdict=verdict(c["now"], years["now"], c["before"], years["before"]),
-                           trend=[round(share.get((name, q["quarter"]), 0), 4) for q in quarters]))
+        c = counts.get(name, dict(now=0, then=0))
+        skills.append(dict(name=name, kind=kind, now=round(c["now"] / now, 4), then=round(c["then"] / then, 4),
+                           verdict=verdict(c["now"], now, c["then"], then),
+                           trend=[round(share.get((name, y["year"]), 0), 4) for y in years]))
     index = {s["name"]: i for i, s in enumerate(skills)}
-    recent = [sorted(index[x] for x in r["skills"].split("|"))
-              for r in rows("select skills from data_posts where period = 'now' and skills is not null and skills <> '' order by id")]
-    return dict(updated=runs[-1]["when"], **totals, n_now=years["now"], n_before=years["before"],
-                quarters=[dict(q=q["quarter"], n=q["posts"]) for q in quarters], skills=skills, recent=recent,
-                junior=rows("select * from junior_year order by year"), checks=checks, runs=runs[-12:][::-1])
+    ads = [sorted(index[x] for x in r["skills"].split("|")) for r in rows("select skills from one_each where period = 'now' and skills <> '' order by id")]
+    return dict(updated=runs[-1]["when"], **totals, now=now, then=then, junior=size["now"]["junior"], years=years, skills=skills,
+                ads=[a for a in ads if len(a) >= MIN_TOOLS], checks=checks, runs=runs[-12:][::-1])
 
 
 def main():
     start, now = time.time(), datetime.now(UTC)
-    rules = hashlib.sha256((ROOT / "skills.csv").read_bytes() + (DATA_JOB.pattern + JUNIOR.pattern).encode()).hexdigest()[:16]
+    rules = hashlib.sha256((ROOT / "skills.csv").read_bytes() + (DATA_JOB.pattern + JUNIOR.pattern + ",".join(FIELDS)).encode()).hexdigest()[:16]
     saved = {p.stem for p in POSTS.glob("*.csv")}
     threads = list_threads()
     todo = months_to_fetch(threads, saved, not RULES.exists() or RULES.read_text() != rules)
